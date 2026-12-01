@@ -8,7 +8,7 @@
 
 [![Engine](https://img.shields.io/badge/Engine-XeLaTeX-003F88?style=flat-square)](https://www.tug.org/xetex/) [![BibTeX](https://img.shields.io/badge/Citation-GB%2FT%207714--2015-003F88?style=flat-square)](https://github.com/CTeX-org/gbt7714-bibtex-style) [![License](https://img.shields.io/badge/License-MIT-2E6B4E?style=flat-square)](LICENSE)
 
-[目录结构](#仓库结构与职责划分) · [全流程清单](#本科全流程文档清单) · [三步上手](#三步上手) · [编译方式](#编译方式) · [配置参考](#全局配置与常用语法) · [问题反馈](#问题反馈与交流) · [许可说明](#开源许可与版权说明)
+[目录结构](#仓库结构与职责划分) · [全流程清单](#本科全流程文档清单) · [三步上手](#三步上手) · [编译与工具](#编译方式与工具脚本) · [配置参考](#全局配置与常用语法) · [问题反馈](#问题反馈与交流) · [许可说明](#开源许可与版权说明)
 
 </div>
 
@@ -63,8 +63,7 @@ SZTU-Thesis/
 │   └── 13-档案袋封面/
 ├── 研究生/                       # 预留研究生学位论文与培养环节文档目录
 ├── template/                     # 底层文档类、表格宏包、校徽字库与规范原文（请勿修改）
-├── build.sh / Makefile           # 跨平台批量或单篇编译脚本
-└── texclear.sh                   # 编译中间文件清理脚本
+└── tools/                        # 跨平台编译、清理、VS Code 初始化与 Overleaf 打包脚本
 ```
 
 | 文件类别 | 所在路径 | 是否需要用户修改 |
@@ -74,6 +73,7 @@ SZTU-Thesis/
 | 毕业论文各章正文与文献 | `本科/05-毕业论文/chapters/*.tex`、`references.bib` | **需要** |
 | 各文档编译入口 | `本科/01..13-*/main.tex` | 不建议修改 |
 | 底层文档类、宏包与字库 | `template/` | 请勿修改 |
+| 编译与环境配置辅助脚本 | `tools/`（提供 `.bat` 与 `.sh` 双版本） | 不建议修改 |
 
 ## 本科全流程文档清单
 
@@ -101,27 +101,44 @@ SZTU-Thesis/
 2. **填写一次全局信息**：打开 [`本科/00-全局信息配置.tex`](本科/00-全局信息配置.tex)，填入本人的题目、姓名、学号、学院、专业、班级与指导教师信息。
 3. **按阶段编辑对应文档**：进入当前阶段子目录（如 `本科/02-开题报告/` 或 `本科/05-毕业论文/`），编辑其中的 `内容.tex`（毕业论文编辑 `chapters/` 与 `references.bib`），编译 `main.tex` 即得 `main.pdf`。
 
-## 编译方式
+## 编译方式与工具脚本
 
-### 命令行构建（Windows Git Bash / macOS / Linux）
-
-在仓库根目录执行 [`build.sh`](build.sh) 可编译全部或指定序号的文档：
-
-```bash
-bash build.sh                # 依次编译 本科/01 至 13 全部文档
-bash build.sh 05             # 仅编译 05-毕业论文（支持按序号或中文关键词如「开题」筛选）
-bash build.sh --clean 02     # 清理中间文件后重编译 02-开题报告
-bash texclear.sh             # 清理全仓库编译中间文件（保留所有已生成的 PDF）
-```
+[`tools/`](tools/) 目录同时提供原生 Windows 批处理脚本（`.bat`）与 macOS / Linux / Git Bash 脚本（`.sh`），所有本地生成的编辑器配置与压缩包均已列入 `.gitignore`，不会污染版本控制状态。
 
 ### Visual Studio Code（推荐桌面环境）
 
-1. 安装扩展 **LaTeX Workshop**（`James-Yu.latex-workshop`），使用 VS Code 直接打开本仓库根目录。
-2. 打开任意阶段目录下的 `内容.tex` 或论文 `chapters/*.tex` 编辑保存（文件首行已声明 `%!TEX root` 指向对应 `main.tex`），按 <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>B</kbd>（macOS 为 <kbd>⌘</kbd>+<kbd>⌥</kbd>+<kbd>B</kbd>）即可单独编译当前正在撰写的文档。
+1. 安装扩展 **LaTeX Workshop**（`James-Yu.latex-workshop`），使用 VS Code 打开本仓库根目录。
+2. 首次使用时执行一次本地配置初始化脚本（按需在本地生成 `.vscode/settings.json`，后续调整个人编辑器偏好不会产生 Git 修改冲突）：
+   - **Windows（CMD / PowerShell / 双击运行）**：`.\tools\setup-vscode.bat`
+   - **macOS / Linux / Git Bash**：`bash tools/setup-vscode.sh`
+3. 打开任意阶段目录下的 `内容.tex` 或论文 `chapters/*.tex` 编辑保存（文件首行已声明 `%!TEX root` 指向对应 `main.tex`），按 <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>B</kbd>（macOS 为 <kbd>⌘</kbd>+<kbd>⌥</kbd>+<kbd>B</kbd>）即可单独编译当前正在撰写的文档。
+
+### 命令行构建与清理
+
+在仓库根目录按系统选择 `.bat`（Windows CMD / PowerShell）或 `.sh`（macOS / Linux / Git Bash）执行：
+
+```powershell
+# Windows（CMD / PowerShell 通用）
+.\tools\build.bat                # 依次编译 本科/01 至 13 全部文档
+.\tools\build.bat 05             # 仅编译 05-毕业论文（支持按序号或名称如「开题」筛选）
+.\tools\build.bat --clean 02     # 清理中间文件后重编译 02-开题报告
+.\tools\clean.bat                # 清理全仓库编译中间文件（保留已生成的 PDF）
+```
+
+```bash
+# macOS / Linux / Git Bash
+bash tools/build.sh            # 依次编译 本科/01 至 13 全部文档
+bash tools/build.sh 05         # 仅编译 05-毕业论文（支持按序号或名称如「开题」筛选）
+bash tools/build.sh --clean 02 # 清理中间文件后重编译 02-开题报告
+bash tools/clean.sh            # 清理全仓库编译中间文件（保留已生成的 PDF）
+```
 
 ### Overleaf 在线平台
 
-将整个仓库打包上传至 Overleaf 新建项目（或执行 `make zip` 生成 `SZTU-Thesis.zip`）。在左侧文件树中点选需要编译的子目录 `main.tex`，由于各子目录均已内置 `.latexmkrc`，Overleaf 将自动调用 `XeLaTeX` 并关联 `template/` 完成编译。
+1. 执行打包脚本生成剔除预编译示例 PDF 与参考附件后的精简源码包 `SZTU-Thesis-Overleaf.zip`：
+   - **Windows**：`.\tools\pack-overleaf.bat`
+   - **macOS / Linux**：`bash tools/pack-overleaf.sh`
+2. 将生成的 `SZTU-Thesis-Overleaf.zip` 上传至 Overleaf 新建项目，在左侧文件树中点选当前阶段子目录的 `main.tex` 即可自动调用 `XeLaTeX` 完成编译。
 
 ## 全局配置与常用语法
 
@@ -132,10 +149,10 @@ bash texclear.sh             # 清理全仓库编译中间文件（保留所有�
   title-cn         = {深圳技术大学本科毕业论文（设计）\\LaTeX 模板排版规范与示例},
   title-en         = {Typesetting Specification and Example of SZTU Undergraduate Thesis},
   author           = {郭小侠},
-  student-id       = {2022001001},
-  department       = {大数据与互联网学院},
-  major            = {物联网工程},
-  class            = {2022级物联网工程1班},
+  student-id       = {202000000000},
+  department       = {人工智能学院},
+  major            = {计算机科学与技术},
+  class            = {2022级计算机科学与技术1班},
   graduation-year  = {2026},
   supervisor       = {郭大侠},
   supervisor-title = {副教授},

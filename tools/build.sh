@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
 # ============================================================================
-# 深圳技术大学学位论文与毕业设计全流程模板构建脚本
-# 用法：
-#   bash build.sh                  # 依次编译 本科/01 至 13 全部文档
-#   bash build.sh 05               # 仅编译匹配序号或名称的文档（如 01、05、开题、论文）
-#   bash build.sh --clean          # 先清理编译辅助文件，再执行编译
-#   bash build.sh --clean 05       # 清理并仅重编译指定文档
+# 深圳技术大学学位论文与毕业设计全流程模板编译脚本（macOS / Linux / Git Bash）
+# 用法（在仓库根目录执行）：
+#   bash tools/build.sh                # 依次编译 本科/01 至 13 全部文档
+#   bash tools/build.sh 05             # 仅编译匹配序号或名称的文档（如 01、05、开题、论文）
+#   bash tools/build.sh --clean        # 先清理中间文件，再编译全部文档
+#   bash tools/build.sh --clean 05     # 清理并仅重编译指定文档
 # ============================================================================
 
 set -euo pipefail
@@ -13,7 +13,8 @@ set -euo pipefail
 export MKTEXTFM=0
 export MKTEXMF=0
 
-ROOT="$(cd "$(dirname "${BASH_SOURCE[0]:-$0}")" && pwd)"
+TOOLS_DIR="$(cd "$(dirname "${BASH_SOURCE[0]:-$0}")" && pwd)"
+ROOT="$(cd "$TOOLS_DIR/.." && pwd)"
 export TEXINPUTS="$ROOT/template//:${TEXINPUTS:-}"
 export BSTINPUTS="$ROOT/template//:${BSTINPUTS:-}"
 cd "$ROOT"
@@ -38,7 +39,7 @@ while [[ $# -gt 0 ]]; do
 done
 
 if [[ "$DO_CLEAN" -eq 1 ]]; then
-  bash "$ROOT/texclear.sh"
+  bash "$TOOLS_DIR/clean.sh"
 fi
 
 build_one_dir() {

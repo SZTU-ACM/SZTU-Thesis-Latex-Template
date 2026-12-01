@@ -8,7 +8,7 @@
 %% ============================================================================
 
 \NeedsTeXFormat{LaTeX2e}[2020/10/01]
-\ProvidesClass{sztuform}[2026/12/01 2026.12.002 SZTU Graduation Forms Class]
+\ProvidesClass{sztuform}[2026/12/02 2026.12.003 SZTU Graduation Forms Class]
 
 \ProcessOptions\relax
 
