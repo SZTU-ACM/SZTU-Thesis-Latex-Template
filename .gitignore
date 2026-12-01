@@ -25,6 +25,7 @@
 *.synctex(busy)
 *.synctex.gz
 *.thm
+*.tmp
 *.toc
 *.vrb
 *.xdv

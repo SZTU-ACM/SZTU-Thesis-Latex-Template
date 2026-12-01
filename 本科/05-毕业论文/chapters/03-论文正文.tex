@@ -1,0 +1,236 @@
+%!TEX root = ../main.tex
+% ============================================================================
+% 论文正文示例
+% 演示：三级标题、列表、插图（浮动/固定/多子图）、表格（三线表/自适应/长表格）、
+%       数学公式、定理证明、算法伪代码、程序代码清单及 GB/T 7714 文献引用
+% ============================================================================
+
+\section{绪论}
+\label{sec:intro}
+
+\subsection{研究背景与排版规范依据}
+
+本科毕业论文（设计）的规范化编排体现了学术工作的严谨性\cite{sztu2023norm}。根据《深圳技术大学本科生毕业论文（设计）撰写规范及要求》，论文由前置部分（封面、诚信声明、目录）、主体部分（中文摘要、中文关键词、英文摘要、英文关键词、正文、注释与参考文献、致谢）以及非必需的附录部分组成。
+
+在计算机排版领域，Knuth\cite{knuth1984texbook} 提出的 \TeX{} 排版引擎与 Lamport\cite{lamport1994latex} 构建的 \LaTeX{} 宏集确立了“逻辑结构与视觉版式分离”的核心范式。作者在源码中仅需声明章节、图表、公式与引文等语义标记，版面计算、浮动体定位、交叉引用编号与文献著录排序均由编译器自动完成\cite{mittelbach2004companion,liu2013latex}。
+
+\subsubsection{学校明文规范与常见排版误区}
+
+在实际撰写过程中，需严格以教务部发布的文字规范为准绳。常见易错点包括：
+
+\begin{enumerate}[label=（\arabic*）]
+  \item \textbf{标题字号递进关系}：规范明确规定一级标题不大于小二号黑体加粗，二级标题比一级小半号（三号黑体加粗），三级标题比上一级小半号（小三号黑体加粗）。撰写时不应将三级标题误设为四号。
+  \item \textbf{中英文摘要字体与对齐}：中文摘要与关键词的方头括号内文字须为四号楷体加粗、外部正文为小四号楷体；英文对应部分须使用 Times New Roman 字体，且均采用 1.5 倍行距、段前段后 0.5 行、两端对齐排版。
+  \item \textbf{目录与图表编号}：目录须单独成页，采用四号宋体、1.5 倍行距排版；正文图表须按章编序，形如“图 1-1”、“表 2-1”，图题居于图下，表题居于表上，均采用五号宋体。
+\end{enumerate}
+
+\subsubsection{跨平台编译与字体兼容机制}
+
+现代科研协作常横跨 Windows、macOS、Linux 及在线平台。本模板在加载系统字体时优先匹配 Windows 标准中易字库（宋体、黑体、楷体、仿宋）与 Times New Roman；当运行环境缺少上述字库时，自动回退至 macOS 系统字库或 \TeX{} Live 内置开源字库，无需手工修改文档类。
+
+\subsection{模板核心特性与工程架构}
+
+本模板对文件职责进行了严格划分，主要特性归纳如下：
+
+\begin{itemize}
+  \item \textbf{声明式元数据配置}：论文基本信息与版式微调开关集中于配置文件 \texttt{00-全局信息配置.tex} 的 \verb|\sztuprofile{...}| 接口中，主文档保持高度精简。
+  \item \textbf{统一章内编号体系}：插图、表格、数学公式、算法伪代码、定理环境及程序代码清单均自动按“章号-序号”格式编排，并在附录中自动切换为“A-1”序列。
+  \item \textbf{国家标准文献著录}：集成 \texttt{gbt7714} 宏包\cite{gbt7714-2015,lee2020gbt7714}，原生支持期刊、专著、会议论文集、学位论文、技术标准与网络电子资源等文献类型的顺序编码制排版。
+\end{itemize}
+
+\subsection{本文组织结构}
+
+本文共分四章演示模板各项排版功能：第~\ref{sec:intro}~章阐述模板的设计依据与整体架构；第~\ref{sec:figtab}~章演示各类插图与学术三线表的编排方式；第~\ref{sec:mathalg}~章展示数学公式、定理证明、算法伪代码及代码清单的用法；第~\ref{sec:conclusion}~章对全文进行总结。
+
+\section{插图与表格排版示例}
+\label{sec:figtab}
+
+\subsection{插图编排方式}
+
+正文中的所有插图均应在文中有明确交叉引用，例如图~\ref{fig:single} 展示了标准浮动单图排版效果。推荐优先使用矢量图形（如 \texttt{.pdf} 格式）以保证印刷清晰度，位图分辨率建议不低于 300\,dpi。
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.42\textwidth]{latex.jpg}
+  \caption{标准浮动单图排版示例}
+  \label{fig:single}
+\end{figure}
+
+\subsubsection{就地固定位置插图}
+
+\LaTeX{} 默认使用 \texttt{[htbp]} 浮动策略自动优化整页版面密度。若个别插图确需严格出现在两段紧邻文字之间而不发生跨段漂移，可使用 \texttt{float} 宏包提供的 \texttt{[H]} 位置说明符，如图~\ref{fig:fixed} 所示。由于强制固定可能引起页面底部留白，建议仅在必要处少量使用。
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.26\textwidth]{sztu.png}
+  \caption{使用 \texttt{[H]} 说明符的固定位置插图示例}
+  \label{fig:fixed}
+\end{figure}
+
+\subsubsection{多子图并排与矩阵布局}
+
+科研论文常需将多组实验曲线或对比视图组合于同一图号下。借助 \texttt{subcaption} 宏包提供的 \texttt{subfigure} 环境，可灵活实现多图并排或网格排列，并可既引用总图~\ref{fig:subfigs}，又精确引用子图~\ref{fig:sub-a} 与子图~\ref{fig:sub-b}。
+
+\begin{figure}[htbp]
+  \centering
+  \begin{subfigure}[b]{0.30\textwidth}
+    \centering
+    \includegraphics[width=0.72\linewidth]{sztu.png}
+    \caption{基准工况结果}
+    \label{fig:sub-a}
+  \end{subfigure}
+  \hfill
+  \begin{subfigure}[b]{0.30\textwidth}
+    \centering
+    \includegraphics[width=0.72\linewidth]{sztu.png}
+    \caption{改进算法结果}
+    \label{fig:sub-b}
+  \end{subfigure}
+  \hfill
+  \begin{subfigure}[b]{0.30\textwidth}
+    \centering
+    \includegraphics[width=0.72\linewidth]{sztu.png}
+    \caption{消融实验结果}
+    \label{fig:sub-c}
+  \end{subfigure}
+  \caption{多子图横向并排对比布局示例}
+  \label{fig:subfigs}
+\end{figure}
+
+\subsection{学术表格编排方式}
+
+学术论文表格通例采用清爽的三线表（顶线 \verb|\toprule|、栏目线 \verb|\midrule|、底线 \verb|\bottomrule|），避免使用竖向分隔线。模板已自动将 \texttt{table} 与 \texttt{longtable} 环境内的文字设为五号宋体。表~\ref{tab:booktabs} 展示了标准定量实验对比三线表。
+
+\begin{table}[htbp]
+  \centering
+  \caption{不同控制策略在轨迹跟踪实验中的性能指标对比}
+  \label{tab:booktabs}
+  \begin{tabular}{lcccc}
+    \toprule
+    控制方法 & 跟踪误差 / m & 最大超调 / \% & 收敛时间 / s & 单步耗时 / ms \\
+    \midrule
+    传统 PID 控制         & 0.084 & 14.2 & 3.65 & 0.42 \\
+    线性二次型调节（LQR） & 0.051 &  8.7 & 2.40 & 0.95 \\
+    滑模变结构控制        & 0.039 &  6.1 & 1.98 & 1.36 \\
+    本文协同预测控制      & \textbf{0.021} & \textbf{3.4} & \textbf{1.45} & 2.18 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+当表格包含较长说明性文本时，可使用 \texttt{tabularx} 环境配合 \texttt{X} 自适应列宽，如表~\ref{tab:tabularx} 所示；若数据行数较多需要跨页断行并重复表头，则可使用 \texttt{longtable} 环境（示例见附录~\ref{sec:app-params}）。
+
+\begin{table}[htbp]
+  \centering
+  \caption{《撰写规范》主体部分关键排版要素速查表}
+  \label{tab:tabularx}
+  \begin{tabularx}{\textwidth}{llX}
+    \toprule
+    版面要素 & 字号与字体 & 段落与对齐要求 \\
+    \midrule
+    摘要页主标题 & 二号华文中宋加粗 & 1.5 倍行距，居中排版；副标题为四号宋体居中 \\
+    中文摘要与关键词 & 四号/小四号楷体 & 方头括号内四号加粗，外部小四号，1.5 倍行距，两端对齐 \\
+    英文摘要与关键词 & 四号/小四号 Times New Roman & 方头括号内四号加粗，外部小四号，1.5 倍行距，两端对齐 \\
+    正文三级标题体系 & 小二 / 三号 / 小三黑体加粗 & 依次递减半号，1.5 倍行距，段前段后 0.5 行 \\
+    正文段落内容 & 小四号宋体 & 首行缩进 2 字符，1.5 倍行距，段前段后 0.5 行，两端对齐 \\
+    图表题名及表内文字 & 五号宋体 & 按章编号（如图 2-1、表 2-1），图题居下，表题居上 \\
+    注释与参考文献 & 小四号/五号楷体 & 标题小四号楷体顶格，条目五号楷体顶格，1.5 倍行距，两端对齐 \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\section{数学公式、定理与算法编排}
+\label{sec:mathalg}
+
+\subsection{数学公式排版}
+
+行内数学符号（如状态向量 $\bm{x} \in \mathbb{R}^n$、采样周期 $T_s > 0$）直接置于美元符号内；重要公式应使用独立编号环境并通过 \verb|\eqref| 引用。例如，离散时间系统的玻尔兹曼分布概率可表示为式~\eqref{eq:boltzmann}：
+
+\begin{equation}
+  p_i = \frac{\exp(-\varepsilon_i / k_{\mathrm{B}} T)}{\sum_{j=1}^{M} \exp(-\varepsilon_j / k_{\mathrm{B}} T)}, \quad i = 1, 2, \dots, M.
+  \label{eq:boltzmann}
+\end{equation}
+
+对于分段函数，推荐使用 \texttt{amsmath} 提供的 \texttt{cases} 环境，如式~\eqref{eq:huber} 所示的 Huber 损失函数：
+
+\begin{equation}
+  \mathcal{L}_{\delta}(e) =
+  \begin{cases}
+    \dfrac{1}{2} e^2, & |e| \le \delta, \\[6pt]
+    \delta \left(|e| - \dfrac{1}{2}\delta\right), & |e| > \delta.
+  \end{cases}
+  \label{eq:huber}
+\end{equation}
+
+多步推导过程可使用 \texttt{align} 环境使等号对齐，如式~\eqref{eq:lyap-a}—式~\eqref{eq:lyap-b} 所示：
+
+\begin{align}
+  V(\bm{x}_k) &= \bm{x}_k^{\mathsf{T}} \bm{P} \bm{x}_k, \label{eq:lyap-a} \\
+  \Delta V(\bm{x}_k) &= \bm{x}_k^{\mathsf{T}} \left( \bm{A}^{\mathsf{T}} \bm{P} \bm{A} - \bm{P} \right) \bm{x}_k \le -\bm{x}_k^{\mathsf{T}} \bm{Q} \bm{x}_k. \label{eq:lyap-b}
+\end{align}
+
+\subsection{定理、定义与证明环境}
+
+模板预置了 \texttt{definition}（定义）、\texttt{theorem}（定理）、\texttt{lemma}（引理）、\texttt{corollary}（推论）、\texttt{assumption}（假设）、\texttt{example}（例）以及带证毕符号的 \texttt{proof}（证明）环境，编号同样遵循“章号-序号”格式。
+
+\begin{definition}[李雅普诺夫稳定性]
+  \label{def:lyapunov}
+  考虑自治离散系统 $\bm{x}_{k+1} = \bm{f}(\bm{x}_k)$，其中 $\bm{f}(\bm{0}) = \bm{0}$。若对任意 $\varepsilon > 0$，均存在 $\delta(\varepsilon) > 0$，使得当 $\|\bm{x}_0\| < \delta$ 时，对一切 $k \ge 0$ 均有 $\|\bm{x}_k\| < \varepsilon$，则称平衡点 $\bm{x}=\bm{0}$ 在李雅普诺夫意义下是稳定的。
+\end{definition}
+
+\begin{theorem}[渐近稳定判据]
+  \label{thm:asymptotic}
+  对于线性离散定常系统 $\bm{x}_{k+1} = \bm{A}\bm{x}_k$，若存在对称正定矩阵 $\bm{P} \succ \bm{0}$ 与 $\bm{Q} \succ \bm{0}$ 满足离散李雅普诺夫方程 $\bm{A}^{\mathsf{T}}\bm{P}\bm{A} - \bm{P} = -\bm{Q}$，则该系统全局渐近稳定\cite{khalil2002nonlinear}。
+\end{theorem}
+
+\begin{proof}
+  选取候选李雅普诺夫函数 $V(\bm{x}) = \bm{x}^{\mathsf{T}}\bm{P}\bm{x} > 0$（$\bm{x} \neq \bm{0}$）。沿系统轨迹计算前向差分可得 $\Delta V(\bm{x}_k) = V(\bm{x}_{k+1}) - V(\bm{x}_k) = -\bm{x}_k^{\mathsf{T}}\bm{Q}\bm{x}_k < 0$。由定义~\ref{def:lyapunov} 及李雅普诺夫直接法可知，当 $k \to \infty$ 时必有 $\|\bm{x}_k\| \to 0$，故原点全局渐近稳定。
+\end{proof}
+
+\subsection{算法伪代码与程序代码清单}
+
+理工科论文常需描述核心算法流程或关键代码片段\cite{lecun2015deep,vaswani2017attention,he2016deep}。算法~\ref{alg:gd} 演示了 \texttt{algorithm} 与 \texttt{alg\allowbreak pseudocode} 组合编排伪代码的标准写法；代码~\ref{lst:python} 演示了 \texttt{lstlisting} 环境排版程序源码的效果。
+
+\begin{algorithm}[htbp]
+  \caption{带动量项的自适应步长迭代优化算法}
+  \label{alg:gd}
+  \begin{algorithmic}[1]
+    \Require 初始参数 $\bm{\theta}_0$，学习率 $\eta > 0$，动量系数 $\beta \in [0, 1)$，收敛阈值 $\tau > 0$
+    \Ensure 最优参数估计 $\bm{\theta}^*$
+    \State 初始化动量向量 $\bm{v}_0 \gets \bm{0}$，迭代步数 $t \gets 0$
+    \While{$\|\nabla \mathcal{J}(\bm{\theta}_t)\|_2 > \tau$ \textbf{and} $t < T_{\max}$}
+      \State 计算当前批次目标函数梯度 $\bm{g}_t \gets \nabla \mathcal{J}(\bm{\theta}_t)$
+      \State 更新动量项 $\bm{v}_{t+1} \gets \beta \bm{v}_t + (1 - \beta)\bm{g}_t$
+      \State 更新参数向量 $\bm{\theta}_{t+1} \gets \bm{\theta}_t - \eta \bm{v}_{t+1}$
+      \State $t \gets t + 1$
+    \EndWhile
+    \State \Return $\bm{\theta}_t$
+  \end{algorithmic}
+\end{algorithm}
+
+\begin{lstlisting}[float=htbp, language=Python, caption={离散系统状态轨迹仿真核心代码片段示例}, label={lst:python}]
+import numpy as np
+
+def simulate_lti(A: np.ndarray, x0: np.ndarray, steps: int = 100) -> np.ndarray:
+    """Simulate autonomous discrete-time LTI system x_{k+1} = A @ x_k."""
+    traj = np.zeros((steps + 1, x0.shape[0]), dtype=float)
+    traj[0] = x0
+    for k in range(steps):
+        traj[k + 1] = A @ traj[k]
+    return traj
+\end{lstlisting}
+
+\section{总结与展望}
+\label{sec:conclusion}
+
+\subsection{全文工作总结}
+
+本文依据学校毕业论文（设计）撰写规范\cite{sztu2023norm}及相关国家出版标准\cite{gbt7714-2015,gbt15834-2011}，系统梳理并实现了深圳技术大学本科毕业论文 \LaTeX{} 模板的核心样式架构与常见学术元素的示例编排\cite{zhang2022control,chen2024embedded}。通过将版式逻辑全面收归于文档类文件，模板有效消除了手调格式带来的不一致风险，提升了跨平台编译稳定性与用户撰写体验。
+
+\subsection{后续维护展望}
+
+围绕本科毕业论文（设计）规范的持续演进，后续工作可从以下方面继续完善：
+
+\begin{enumerate}[label=（\arabic*）]
+  \item 持续跟踪教务部最新规范修订动态，保持默认版式与学校明文规定严格同步；
+  \item 根据各学院经教务部备案的学科实施细则反馈，进一步丰富声明式配置项的覆盖面。
+\end{enumerate}

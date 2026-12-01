@@ -1,0 +1,89 @@
+%!TEX root = main.tex
+% ============================================================================
+% 08 答辩汇报幻灯片内容（建议控制在 5–10 分钟陈述篇幅）
+% 含代码块（lstlisting）的页面请为 frame 添加 [fragile] 选项
+% ============================================================================
+
+\begin{frame}{汇报提纲}
+  \tableofcontents
+\end{frame}
+
+\section{课题背景与规范依据}
+
+\begin{frame}{研究背景与主要问题}{逻辑结构与视觉版式解耦}
+  \begin{columns}[T,totalwidth=\textwidth]
+    \begin{column}{0.54\textwidth}
+      \begin{block}{传统手工排版的常见问题}
+        \begin{itemize}
+          \item 多环节表格（任务书、开题、中期等）重复录入个人与课题信息，易出现前后不一致；
+          \item 章节增删导致图表、公式与交叉引用序号错乱；
+          \item 跨操作系统打开文档时常发生字库替换与分页漂移。
+        \end{itemize}
+      \end{block}
+      \vspace{2mm}
+      \begin{block}{课题设计目标}
+        严格以教务部《撰写规范及要求》明文条款为基准，构建单点配置、全流程同步、跨平台一致的 \LaTeX{} 模板库。
+      \end{block}
+    \end{column}
+    \begin{column}{0.42\textwidth}
+      \begin{figure}
+        \includegraphics[width=0.58\linewidth]{sztu.png}
+        \caption{统一视觉标识与规范映射}
+      \end{figure}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\section{总体架构与关键机制}
+
+\begin{frame}[fragile]{三层解耦架构与单点公共配置}
+  \begin{columns}[T,totalwidth=\textwidth]
+    \begin{column}{0.46\textwidth}
+      \begin{itemize}
+        \item \textbf{用户编辑层}（\texttt{本科/00..13}）：仅保留纯净的语义填写文件，隐藏底层宏定义；
+        \item \textbf{底层样式层}（\texttt{template/}）：集中维护 \texttt{sztuthesis}、\texttt{sztuform} 与 \texttt{sztubeamer}；
+        \item \textbf{自适应防溢出}：超长题名、学院名称及大尺寸插图自动测量与等高收敛。
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.50\textwidth}
+\begin{lstlisting}[language=TeX]
+% 00-全局信息配置.tex（一次配置，全套同步）
+\sztuprofile{
+  title-cn   = {本科毕业论文排版规范与示例},
+  author     = {郭小侠},
+  student-id = {2022001001},
+  department = {大数据与互联网学院},
+  major      = {物联网工程},
+  supervisor = {郭大侠},
+}
+\end{lstlisting}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\section{多维度边界验证与总结}
+
+\begin{frame}{跨平台与极端输入回归验证}
+  \begin{table}
+    \caption{全套 13 类文档编译验证指标汇总}
+    \small
+    \begin{tabularx}{\textwidth}{@{}llXcc@{}}
+      \toprule
+      测试维度 & 覆盖文档范围 & 极端边界构造场景 & 超宽警告 & 版式判定 \\
+      \midrule
+      字库回退 & 01--13 全套 & Windows 中易字库 / Linux Fandol 开源回退 & 0 & 通过 \\
+      长元数据 & 封面、页眉、表头 & 48 字长题名、12 字姓名、22 字学院全称 & 0 & 通过 \\
+      复杂图表 & 开题、中期、论文 & 多子图矩阵、超宽自适应表、跨页长表格 & 0 & 通过 \\
+      代码清单 & 开题、论文、简报 & 140 字符超长单行自动折行与跨页代码段 & 0 & 通过 \\
+      \bottomrule
+    \end{tabularx}
+  \end{table}
+\end{frame}
+
+\begin{frame}{工作总结}
+  \begin{enumerate}
+    \item \textbf{规范严格对齐}：修正三级标题字号递进、中英文摘要字体加粗及参考文献作用域隔离等关键细节；
+    \item \textbf{全流程一体化}：按时间顺序完整覆盖从任务书、开题报告、中期检查到答辩归档的 13 类文档；
+    \item \textbf{高可靠工程验证}：通过自动化多环境与极端边界压力测试保障编译输出零瑕疵。
+  \end{enumerate}
+\end{frame}

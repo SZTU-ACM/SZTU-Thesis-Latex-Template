@@ -1,0 +1,489 @@
+%% ============================================================================
+%% sztu-common.sty — 深圳技术大学学位论文与毕业设计模板公共基础宏包
+%% ----------------------------------------------------------------------------
+%% 职责：跨平台字库加载、全局课题与个人信息键值接口（\sztuprofile / \sztusetup）、
+%%       超长文本自适应排版、矢量勾选框与签名占位基础原语。
+%% 开源协议：MIT License (Copyright (c) 2021-2026 SZTU-ACM)
+%% ============================================================================
+
+\NeedsTeXFormat{LaTeX2e}[2020/10/01]
+\ProvidesPackage{sztu-common}[2026/12/01 2026.12.002 SZTU Shared Typography and Metadata Core]
+
+\RequirePackage{iftex}
+\RequireXeTeX
+
+\RequirePackage{etoolbox}
+\RequirePackage{pgfkeys}
+\RequirePackage{xstring}
+\RequirePackage{graphicx}
+\RequirePackage[export]{adjustbox}
+\RequirePackage{listings}
+\RequirePackage{xcolor}
+\RequirePackage[normalem]{ulem}
+\RequirePackage{xeCJKfntef}
+\RequirePackage{tikz}
+\IfFileExists{metalogo.sty}{\RequirePackage{metalogo}}{\providecommand{\XeLaTeX}{Xe\LaTeX}}
+
+%% ----------------------------------------------------------------------------
+%% 1. 模板资源目录自动定位
+%% ----------------------------------------------------------------------------
+\providecommand{\sztu@templatedir}{}
+\IfFileExists{../../template/sztu-common.sty}{%
+  \def\sztu@templatedir{../../template/}%
+}{%
+  \IfFileExists{../template/sztu-common.sty}{%
+    \def\sztu@templatedir{../template/}%
+  }{%
+    \IfFileExists{template/sztu-common.sty}{%
+      \def\sztu@templatedir{template/}%
+    }{%
+      \def\sztu@templatedir{./}%
+    }%
+  }%
+}
+
+\definecolor{sztuBlue}{RGB}{2,54,146}
+\definecolor{sztuNavy}{RGB}{11,37,69}
+\definecolor{sztuGray}{RGB}{90,101,119}
+\definecolor{sztuLightBg}{RGB}{244,247,252}
+
+%% ----------------------------------------------------------------------------
+%% 2. 跨平台中英文字库加载（Windows 标准字库 → macOS 字库 → Linux / TeX Live 回退）
+%% ----------------------------------------------------------------------------
+\newcommand{\sztu@select@cjkfont}[5]{%
+  \IfFontExistsTF{#2}{\def#1{#2}}{%
+    \IfFontExistsTF{#3}{\def#1{#3}}{%
+      \IfFontExistsTF{#4}{\def#1{#4}}{\def#1{#5}}%
+    }%
+  }%
+}
+
+\sztu@select@cjkfont{\sztu@font@song}{SimSun}{Songti SC}{STSong}{FandolSong-Regular.otf}
+\sztu@select@cjkfont{\sztu@font@hei}{SimHei}{Heiti SC}{STHeiti}{FandolHei-Regular.otf}
+\sztu@select@cjkfont{\sztu@font@kai}{KaiTi}{Kaiti SC}{STKaiti}{FandolKai-Regular.otf}
+\sztu@select@cjkfont{\sztu@font@fang}{FangSong}{STFangsong}{FangSong_GB2312}{FandolFang-Regular.otf}
+
+\ifdefstring{\sztu@font@song}{FandolSong-Regular.otf}{%
+  \setCJKmainfont{FandolSong-Regular.otf}[
+    BoldFont       = FandolSong-Bold.otf,
+    ItalicFont     = \sztu@font@kai,
+    BoldItalicFont = \sztu@font@kai
+  ]
+  \let\songti\relax
+  \newCJKfontfamily[song]\songti{FandolSong-Regular.otf}[BoldFont=FandolSong-Bold.otf, ItalicFont=\sztu@font@kai, BoldItalicFont=\sztu@font@kai]
+}{%
+  \setCJKmainfont{\sztu@font@song}[
+    AutoFakeBold   = 2.2,
+    ItalicFont     = \sztu@font@kai,
+    BoldItalicFont = \sztu@font@kai
+  ]
+  \let\songti\relax
+  \newCJKfontfamily[song]\songti{\sztu@font@song}[AutoFakeBold=2.2, ItalicFont=\sztu@font@kai, BoldItalicFont=\sztu@font@kai]
+}
+
+\ifdefstring{\sztu@font@hei}{FandolHei-Regular.otf}{%
+  \setCJKsansfont{FandolHei-Regular.otf}[BoldFont=FandolHei-Bold.otf, ItalicFont=\sztu@font@kai, BoldItalicFont=\sztu@font@kai]
+  \let\heiti\relax
+  \newCJKfontfamily[hei]\heiti{FandolHei-Regular.otf}[BoldFont=FandolHei-Bold.otf, ItalicFont=\sztu@font@kai, BoldItalicFont=\sztu@font@kai]
+}{%
+  \setCJKsansfont{\sztu@font@hei}[AutoFakeBold=2.2, ItalicFont=\sztu@font@kai, BoldItalicFont=\sztu@font@kai]
+  \let\heiti\relax
+  \newCJKfontfamily[hei]\heiti{\sztu@font@hei}[AutoFakeBold=2.2, ItalicFont=\sztu@font@kai, BoldItalicFont=\sztu@font@kai]
+}
+
+\setCJKmonofont{\sztu@font@fang}[AutoFakeBold=2.2, ItalicFont=\sztu@font@kai, BoldItalicFont=\sztu@font@kai]
+
+\let\kaishu\relax
+\newCJKfontfamily[kai]\kaishu{\sztu@font@kai}[AutoFakeBold=2.2]
+
+\let\fangsong\relax
+\newCJKfontfamily[fang]\fangsong{\sztu@font@fang}[AutoFakeBold=2.2]
+
+\let\huawenzhongsong\relax
+\IfFileExists{\sztu@templatedir fonts/STZhongsong.ttf}{%
+  \newCJKfontfamily[hwzs]\huawenzhongsong{STZhongsong.ttf}[Path=\sztu@templatedir fonts/,AutoFakeBold=2.2]
+}{%
+  \IfFontExistsTF{STZhongsong}{%
+    \newCJKfontfamily[hwzs]\huawenzhongsong{STZhongsong}[AutoFakeBold=2.2]
+  }{%
+    \let\huawenzhongsong\songti
+  }%
+}
+
+\let\xiaobiaosong\huawenzhongsong
+\let\xingkai\kaishu
+\let\xinwei\songti
+
+\IfFontExistsTF{Times New Roman}{%
+  \setmainfont{Times New Roman}
+}{%
+  \IfFontExistsTF{TeX Gyre Termes}{%
+    \setmainfont{TeX Gyre Termes}
+  }{%
+    \IfFontExistsTF{Liberation Serif}{\setmainfont{Liberation Serif}}{}%
+  }%
+}
+\IfFontExistsTF{Arial}{%
+  \setsansfont{Arial}
+}{%
+  \IfFontExistsTF{TeX Gyre Heros}{%
+    \setsansfont{TeX Gyre Heros}
+  }{%
+    \IfFontExistsTF{Liberation Sans}{\setsansfont{Liberation Sans}}{}%
+  }%
+}
+\IfFontExistsTF{Courier New}{%
+  \setmonofont{Courier New}[Scale=0.92]
+}{%
+  \IfFontExistsTF{TeX Gyre Cursor}{%
+    \setmonofont{TeX Gyre Cursor}[Scale=0.92]
+  }{%
+    \IfFontExistsTF{Liberation Mono}{\setmonofont{Liberation Mono}[Scale=0.92]}{}%
+  }%
+}
+
+\AtEndPreamble{%
+  \ClassInfo{SZTU}{Resolved CJK fonts: song=\sztu@font@song, hei=\sztu@font@hei, kai=\sztu@font@kai, fang=\sztu@font@fang}%
+}
+
+%% ----------------------------------------------------------------------------
+%% 3. 全局课题与个人信息存储与键值接口
+%% ----------------------------------------------------------------------------
+\newif\ifblindreview
+\blindreviewfalse
+\newif\ifsztu@chapterbreak
+\sztu@chapterbreaktrue
+
+\def\@titlecn{深圳技术大学本科毕业论文（设计）题目}
+\def\@subtitlecn{}
+\def\@titleen{Undergraduate Thesis Title}
+\def\@subtitleen{}
+\def\@author{}
+\def\@studentid{}
+\def\@department{}
+\def\@priormajor{}
+\def\@studentclass{}
+\def\@gradyear{2026}
+\def\@supervisor{}
+\def\@supervisortitle{}
+\def\@subsupervisor{}
+\def\@reviewer{}
+\def\@reviewertitle{}
+\def\@thesisdate{}
+\def\@midtermdate{}
+\def\@defensedate{}
+\def\@defenseplace{}
+\def\@keywordscn{}
+\def\@keywordsen{}
+
+\def\@studentsign{}
+\def\@supervisorsign{}
+\def\@reviewersign{}
+\def\@leadersign{}
+\def\@collegeseal{}
+
+\def\sztu@bibheading{bracket}
+\def\sztu@pagestyle{total}
+\def\sztu@coverfields{author,department,major,student-id,supervisor,supervisor-title,date}
+
+\pgfkeys{
+  /sztu/.is family, /sztu,
+  title-cn/.store in         = \@titlecn,
+  subtitle-cn/.store in      = \@subtitlecn,
+  title-en/.store in         = \@titleen,
+  subtitle-en/.store in      = \@subtitleen,
+  author/.store in           = \@author,
+  student-id/.store in       = \@studentid,
+  department/.store in       = \@department,
+  major/.store in            = \@priormajor,
+  class/.store in            = \@studentclass,
+  graduation-year/.store in  = \@gradyear,
+  supervisor/.store in       = \@supervisor,
+  supervisor-title/.store in = \@supervisortitle,
+  sub-supervisor/.store in   = \@subsupervisor,
+  reviewer/.store in         = \@reviewer,
+  reviewer-title/.store in   = \@reviewertitle,
+  date/.store in             = \@thesisdate,
+  midterm-date/.store in     = \@midtermdate,
+  defense-date/.store in     = \@defensedate,
+  defense-place/.store in    = \@defenseplace,
+  keywords-cn/.store in      = \@keywordscn,
+  keywords-en/.store in      = \@keywordsen,
+  student-sign/.store in     = \@studentsign,
+  supervisor-sign/.store in  = \@supervisorsign,
+  reviewer-sign/.store in    = \@reviewersign,
+  leader-sign/.store in      = \@leadersign,
+  college-seal/.store in     = \@collegeseal,
+  bib-heading/.store in      = \sztu@bibheading,
+  page-style/.store in       = \sztu@pagestyle,
+  cover-fields/.store in     = \sztu@coverfields,
+  cover-style/.is choice,
+  cover-style/default/.code  = {\def\sztu@coverfields{author,department,major,student-id,supervisor,supervisor-title,date}},
+  cover-style/hse/.code      = {\def\sztu@coverfields{author,student-id,major,department,supervisor,supervisor-title,date}},
+  blind-review/.is choice,
+  blind-review/true/.code    = {\blindreviewtrue},
+  blind-review/false/.code   = {\blindreviewfalse},
+  chapter-break/.is choice,
+  chapter-break/true/.code   = {\sztu@chapterbreaktrue},
+  chapter-break/false/.code  = {\sztu@chapterbreakfalse},
+  color-links/.is choice,
+  color-links/true/.code     = {%
+    \@ifpackageloaded{hyperref}{%
+      \hypersetup{
+        colorlinks = true,
+        linkcolor  = blue!65!black,
+        citecolor  = green!45!black,
+        urlcolor   = blue!70!black
+      }%
+    }{}%
+  },
+  color-links/false/.code    = {%
+    \@ifpackageloaded{hyperref}{%
+      \hypersetup{
+        colorlinks = true,
+        linkcolor  = black,
+        citecolor  = black,
+        urlcolor   = black
+      }%
+    }{}%
+  },
+}
+
+\ExplSyntaxOn
+\tl_new:N \l__sztu_profile_clean_tl
+\tl_new:N \g_sztu_titlecn_single_tl
+\tl_new:N \g_sztu_titleen_single_tl
+
+\cs_new_protected:Npn \sztu_sync_single_titles:
+  {
+    \tl_gset:NV \g_sztu_titlecn_single_tl \@titlecn
+    \tl_greplace_all:Nnn \g_sztu_titlecn_single_tl { \\ } { }
+    \tl_gset:NV \g_sztu_titleen_single_tl \@titleen
+    \tl_greplace_all:Nnn \g_sztu_titleen_single_tl { \\ } { ~ }
+  }
+\sztu_sync_single_titles:
+
+\cs_new_protected:Npn \__sztu_apply_profile_keys:n #1
+  {
+    \pgfkeys { /sztu/.cd, #1 }
+    \sztu_sync_single_titles:
+  }
+\NewDocumentCommand{\sztuprofile}{+m}
+  {
+    \tl_set:Nn \l__sztu_profile_clean_tl {#1}
+    \tl_replace_all:Nnn \l__sztu_profile_clean_tl { \par } { }
+    \exp_args:NV \__sztu_apply_profile_keys:n \l__sztu_profile_clean_tl
+  }
+\let\sztusetup\sztuprofile
+
+%% 剔除手动换行符 \\ 的单行标题（纯可展开宏，安全用于 PDF 书签与属性）
+\newcommand*{\titlecnSingleLine}{\tl_use:N \g_sztu_titlecn_single_tl}
+\newcommand*{\titleenSingleLine}{\tl_use:N \g_sztu_titleen_single_tl}
+
+%% ----------------------------------------------------------------------------
+%% 4. 自适应宽度缩放与下划线填空原语
+%% ----------------------------------------------------------------------------
+\box_new:N \l__sztu_measure_box
+\dim_new:N \l__sztu_target_dim
+
+%% \SztuFitWidth{最大宽度}{内容}：未超宽原样输出，超宽则仅在水平方向等高压缩
+\NewDocumentCommand{\SztuFitWidth}{m +m}
+  {
+    \leavevmode
+    \hbox_set:Nn \l__sztu_measure_box {#2}
+    \dim_set:Nn \l__sztu_target_dim {#1}
+    \dim_compare:nNnTF { \box_wd:N \l__sztu_measure_box } > { \l__sztu_target_dim }
+      { \resizebox{\l__sztu_target_dim}{\height}{\box_use:N \l__sztu_measure_box} }
+      { \box_use:N \l__sztu_measure_box }
+  }
+
+%% \SztuUlineBox{固定槽宽}{字体切换命令}{内容}：单行居中下划线，略超宽时水平微缩不溢出
+\cs_new_protected:Npn \sztu_uline_box:nnn #1#2#3
+  {
+    \leavevmode
+    \rlap{\rule[-0.42em]{#1}{0.6pt}}%
+    \hbox_set:Nn \l__sztu_measure_box { #2 #3 }
+    \dim_compare:nNnTF { \box_wd:N \l__sztu_measure_box } > { #1 - 0.5em }
+      {
+        \makebox[#1][c]{\resizebox{\dim_eval:n {#1 - 0.5em}}{\height}{\box_use:N \l__sztu_measure_box}}%
+      }
+      {
+        \makebox[#1][c]{\box_use:N \l__sztu_measure_box}%
+      }
+  }
+\NewDocumentCommand{\SztuUlineBox}{m m +m}
+  { \sztu_uline_box:nnn {#1} {#2} {#3} }
+
+%% \SztuAutoTitleUline{槽宽}{字体命令}{单行题名}：短题名居中单行下划线，超长题名自动多行下划线
+\NewDocumentCommand{\SztuAutoTitleUline}{m m +m}
+  {
+    \hbox_set:Nn \l__sztu_measure_box { #2 #3 }
+    \dim_set:Nn \l__sztu_target_dim {#1}
+    \dim_compare:nNnTF { \box_wd:N \l__sztu_measure_box } > { 1.32\l__sztu_target_dim }
+      {
+        \parbox[t]{\l__sztu_target_dim}{%
+          \raggedright\emergencystretch=2em\linespread{1.45}\selectfont
+          #2\CJKunderline[thickness=0.6pt,depth=0.36em]{#3}%
+        }%
+      }
+      {
+        \sztu_uline_box:nnn {\l__sztu_target_dim} {#2} {#3}%
+      }
+  }
+\ExplSyntaxOff
+
+%% 传统设置命令兼容层
+\renewcommand*{\author}[1]{\gdef\@author{#1}}
+\newcommand*{\titlecn}[1]{\gdef\@titlecn{#1}\csname sztu_sync_single_titles:\endcsname}
+\newcommand*{\subtitlecn}[1]{\gdef\@subtitlecn{#1}}
+\newcommand*{\titleen}[1]{\gdef\@titleen{#1}\csname sztu_sync_single_titles:\endcsname}
+\newcommand*{\subtitleen}[1]{\gdef\@subtitleen{#1}}
+\newcommand*{\priormajor}[1]{\gdef\@priormajor{#1}}
+\newcommand*{\department}[1]{\gdef\@department{#1}}
+\newcommand*{\supervisor}[1]{\gdef\@supervisor{#1}}
+\newcommand*{\supervisortitle}[1]{\gdef\@supervisortitle{#1}}
+\newcommand*{\subsupervisor}[1]{\gdef\@subsupervisor{#1}}
+\newcommand*{\studentid}[1]{\gdef\@studentid{#1}}
+\newcommand*{\keywordscn}[1]{\gdef\@keywordscn{#1}}
+\newcommand*{\keywordsen}[1]{\gdef\@keywordsen{#1}}
+
+\def\sztu@date@year{2026}
+\def\sztu@date@month{5}
+\def\sztu@date@day{18}
+\pgfkeys{
+  /thesisdate/pgf/.cd,
+  year/.store in  = \sztu@date@year,
+  month/.store in = \sztu@date@month,
+  day/.store in   = \sztu@date@day
+}
+\newcommand{\thesisdate}[1]{%
+  \pgfkeys{/thesisdate/pgf/.cd,#1}%
+  \gdef\@thesisdate{\sztu@date@year 年\sztu@date@month 月\sztu@date@day 日}%
+}
+
+%% 语义化只读访问宏（供各模板与幻灯片调用）
+\newcommand*{\SztuTitleCN}{\@titlecn}
+\newcommand*{\SztuTitleSingle}{\titlecnSingleLine}
+\newcommand*{\SztuSubtitleCN}{\@subtitlecn}
+\newcommand*{\SztuTitleEN}{\@titleen}
+\newcommand*{\SztuSubtitleEN}{\@subtitleen}
+\newcommand*{\SztuAuthor}{\@author}
+\newcommand*{\SztuStudentID}{\@studentid}
+\newcommand*{\SztuDepartment}{\@department}
+\newcommand*{\SztuMajor}{\@priormajor}
+\newcommand*{\SztuClass}{\@studentclass}
+\newcommand*{\SztuGradYear}{\@gradyear}
+\newcommand*{\SztuSupervisor}{\@supervisor}
+\newcommand*{\SztuSupervisorTitle}{\@supervisortitle}
+\newcommand*{\SztuSubSupervisor}{\@subsupervisor}
+\newcommand*{\SztuReviewer}{\@reviewer}
+\newcommand*{\SztuReviewerTitle}{\@reviewertitle}
+\newcommand*{\SztuDate}{\@thesisdate}
+\newcommand*{\SztuMidtermDate}{\@midtermdate}
+\newcommand*{\SztuDefenseDate}{\@defensedate}
+\newcommand*{\SztuDefensePlace}{\@defenseplace}
+
+%% 矢量方框勾选原语（0=未勾选 □，1=已勾选 ☑，跨平台零字库依赖）
+\newcommand{\SztuCheckbox}[1]{%
+  \tikz[baseline=-0.16ex]{%
+    \draw[line width=0.5pt] (0,0) rectangle (0.82em,0.82em);%
+    \ifnum#1=1\relax
+      \draw[line width=0.75pt, line cap=round, line join=round]
+        (0.15em,0.43em) -- (0.35em,0.18em) -- (0.70em,0.66em);%
+    \fi
+  }%
+}
+
+\ExplSyntaxOn
+\cs_generate_variant:Nn \tl_if_blank:nTF { eTF }
+
+\NewDocumentCommand{\SztuSigOrBlank}{O{12mm} m m}
+  {
+    \tl_if_blank:eTF {#2}
+      { \hspace*{#3} }
+      { \raisebox{-0.25\height}{\sztu@orig@includegraphics[height=#1,width=#3,keepaspectratio]{#2}} }
+  }
+
+\NewDocumentCommand{\SztuSigOrLine}{O{12mm} m m}
+  {
+    \tl_if_blank:eTF {#2}
+      { \SztuUlineBox{#3}{}{} }
+      { \SztuUlineBox{#3}{}{\raisebox{-0.18\height}{\sztu@orig@includegraphics[height=#1,width=#3,keepaspectratio]{#2}}} }
+  }
+
+\newcommand{\SztuDateBlank}{年\hspace{1.8em}月\hspace{1.8em}日}
+\NewDocumentCommand{\SztuDateOrBlank}{m}
+  {
+    \tl_if_blank:eTF {#1}
+      { \hspace{2.4em}\SztuDateBlank }
+      { #1 }
+  }
+\ExplSyntaxOff
+
+%% ----------------------------------------------------------------------------
+%% 5. 插图自动防溢出包裹与长代码标识符智能软折行
+%% ----------------------------------------------------------------------------
+\providecommand{\sztu@maximgheight}{0.72\textheight}
+\let\sztu@orig@includegraphics\includegraphics
+\RenewDocumentCommand{\includegraphics}{s d<> o m}{%
+  \IfBooleanTF{#1}{%
+    \IfNoValueTF{#2}{%
+      \IfNoValueTF{#3}{%
+        \sztu@orig@includegraphics*[max size={\linewidth}{\sztu@maximgheight}]{#4}%
+      }{%
+        \sztu@orig@includegraphics*[#3,max size={\linewidth}{\sztu@maximgheight}]{#4}%
+      }%
+    }{%
+      \IfNoValueTF{#3}{%
+        \sztu@orig@includegraphics*<#2>[max size={\linewidth}{\sztu@maximgheight}]{#4}%
+      }{%
+        \sztu@orig@includegraphics*<#2>[#3,max size={\linewidth}{\sztu@maximgheight}]{#4}%
+      }%
+    }%
+  }{%
+    \IfNoValueTF{#2}{%
+      \IfNoValueTF{#3}{%
+        \sztu@orig@includegraphics[max size={\linewidth}{\sztu@maximgheight}]{#4}%
+      }{%
+        \sztu@orig@includegraphics[#3,max size={\linewidth}{\sztu@maximgheight}]{#4}%
+      }%
+    }{%
+      \IfNoValueTF{#3}{%
+        \sztu@orig@includegraphics<#2>[max size={\linewidth}{\sztu@maximgheight}]{#4}%
+      }{%
+        \sztu@orig@includegraphics<#2>[#3,max size={\linewidth}{\sztu@maximgheight}]{#4}%
+      }%
+    }%
+  }%
+}
+
+\lst@AddToHook{SelectCharTable}{%
+  \lst@ifbreaklines
+    \lst@Def{`_}{\lst@breakProcessOther\_}%
+    \lst@Def{`?}{\lst@breakProcessOther?}%
+    \lst@Def{`=}{\lst@breakProcessOther=}%
+    \lst@Def{`&}{\lst@breakProcessOther\&}%
+    \lst@Def{`.}{\lst@breakProcessOther.}%
+    \lst@Def{`,}{\lst@breakProcessOther,}%
+  \fi
+}
+\let\sztu@orig@lstAppendLetter\lst@AppendLetter
+\def\lst@AppendLetter{%
+  \lst@ifbreaklines
+    \ifnum\lst@length>18\relax
+      \lst@ifletter \lst@Output \fi
+    \fi
+  \fi
+  \sztu@orig@lstAppendLetter
+}
+\let\sztu@orig@lstAppendOther\lst@AppendOther
+\def\lst@AppendOther{%
+  \lst@ifbreaklines
+    \ifnum\lst@length>18\relax
+      \lst@ifletter\else \lst@OutputOther \fi
+    \fi
+  \fi
+  \sztu@orig@lstAppendOther
+}
+
+\endinput

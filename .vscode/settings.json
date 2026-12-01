@@ -1,27 +1,32 @@
 {
-  // LaTeX Workshop（Visual Studio Code）工作区工程配置
-  "latex-workshop.latex.rootFile": "%WORKSPACE_FOLDER%/sztuthesis_main.tex",
-  "latex-workshop.latex.rootFile.useSubFile": false,
-  "latex-workshop.latex.outDir": "%DIR%",
-  "latex-workshop.latex.autoBuild.run": "never",
-  "latex-workshop.latex.autoBuild.cleanAndRetry.enabled": false,
+  "latex-workshop.latex.autoBuild.run": "onSave",
   "latex-workshop.latex.recipe.default": "latexmk (xelatex)",
-  "latex-workshop.bibtex-format.tab": "tab",
+  "latex-workshop.latex.recipes": [
+    {
+      "name": "latexmk (xelatex)",
+      "tools": ["latexmk-xelatex"]
+    },
+    {
+      "name": "xelatex -> bibtex -> xelatex*2",
+      "tools": ["xelatex", "bibtex", "xelatex", "xelatex"]
+    }
+  ],
   "latex-workshop.latex.tools": [
     {
       "name": "latexmk-xelatex",
       "command": "latexmk",
       "args": [
+        "-xelatex",
         "-synctex=1",
         "-interaction=nonstopmode",
         "-file-line-error",
-        "-halt-on-error",
-        "-xelatex",
         "%DOC%"
       ],
       "env": {
         "MKTEXTFM": "0",
-        "MKTEXMF": "0"
+        "MKTEXMF": "0",
+        "TEXINPUTS": "../../template//:../template//:./template//:",
+        "BSTINPUTS": "../../template//:../template//:./template//:"
       }
     },
     {
@@ -31,54 +36,23 @@
         "-synctex=1",
         "-interaction=nonstopmode",
         "-file-line-error",
-        "-halt-on-error",
         "%DOC%"
       ],
       "env": {
         "MKTEXTFM": "0",
-        "MKTEXMF": "0"
+        "MKTEXMF": "0",
+        "TEXINPUTS": "../../template//:../template//:./template//:",
+        "BSTINPUTS": "../../template//:../template//:./template//:"
       }
     },
     {
       "name": "bibtex",
       "command": "bibtex",
-      "args": ["%DOC%"],
-      "env": {}
+      "args": ["%DOCFILE%"],
+      "env": {
+        "BSTINPUTS": "../../template//:../template//:./template//:"
+      }
     }
   ],
-  "latex-workshop.latex.recipes": [
-    {
-      "name": "latexmk (xelatex)",
-      "tools": ["latexmk-xelatex"]
-    },
-    {
-      "name": "xelatex → bibtex → xelatex ×2",
-      "tools": ["xelatex", "bibtex", "xelatex", "xelatex"]
-    }
-  ],
-  "latex-workshop.latex.clean.fileTypes": [
-    "*.aux",
-    "*.bbl",
-    "*.blg",
-    "*.idx",
-    "*.ind",
-    "*.lof",
-    "*.lot",
-    "*.out",
-    "*.toc",
-    "*.acn",
-    "*.acr",
-    "*.alg",
-    "*.glg",
-    "*.glo",
-    "*.gls",
-    "*.ist",
-    "*.fls",
-    "*.log",
-    "*.fdb_latexmk",
-    "*.bcf",
-    "*.run.xml",
-    "*.synctex.gz",
-    "missfont.log"
-  ]
+  "latex-workshop.view.pdf.viewer": "tab"
 }

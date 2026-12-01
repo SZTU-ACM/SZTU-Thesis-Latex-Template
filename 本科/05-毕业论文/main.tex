@@ -1,0 +1,27 @@
+\IfFileExists{sztu-common.sty}{}{\makeatletter\def\input@path{{../../template/}{./}}\makeatother}
+\documentclass{sztuthesis}
+\input{../00-全局信息配置}
+
+\begin{document}
+
+% 1. 前置部分：封面、诚信声明、目录
+\makecoverpage
+\makestatement
+\maketableofcontents
+
+% 2. 主体部分：中英文摘要
+\input{chapters/01-中文摘要}
+\input{chapters/02-英文摘要}
+
+% 3. 主体部分：论文正文
+\mainmatter
+\input{chapters/03-论文正文}
+
+% 4. 主体部分：参考文献与致谢
+\makereferences{references}
+\input{chapters/04-致谢}
+
+% 5. 附录部分（非必需；正式论文若无附录，注释下一行即可）
+\input{chapters/05-附录}
+
+\end{document}

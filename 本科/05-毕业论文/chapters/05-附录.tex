@@ -1,0 +1,51 @@
+%!TEX root = ../main.tex
+% 附录（非必需，《撰写规范》二：装订于致谢之后；支持多附录及跨页长表格、附录公式自动编号）
+
+\begin{thesisappendix}
+
+\section{实验系统关键参数清单}
+\label{sec:app-params}
+
+附录用于放置不宜编入正文的冗长公式推导、原始实验记录、大型数据表或补充程序清单。进入 \texttt{thesisappendix} 环境后，章节自动按“附录 A”、“附录 B”编排，其中的图表与公式亦自动按附录序号（如表~\ref{tab:app-long}、式~\eqref{eq:app-tf}）独立编号。
+
+系统闭环离散脉冲传递函数补充表达式如式~\eqref{eq:app-tf} 所示：
+
+\begin{equation}
+  G(z) = \frac{b_1 z^{-1} + b_2 z^{-2}}{1 + a_1 z^{-1} + a_2 z^{-2}}.
+  \label{eq:app-tf}
+\end{equation}
+
+当参数表行数较多需跨页排版时，可使用如下 \texttt{longtable} 环境：
+
+\begin{longtable}{llcc}
+  \caption{控制器硬件平台与仿真环境核心参数汇总}
+  \label{tab:app-long} \\
+  \toprule
+  参数符号 & 物理意义与说明 & 标称数值 & 单位 \\
+  \midrule
+  \endfirsthead
+
+  \multicolumn{4}{c}{\zihao{5}\songti 续表~\thetable\quad 控制器硬件平台与仿真环境核心参数汇总} \\
+  \toprule
+  参数符号 & 物理意义与说明 & 标称数值 & 单位 \\
+  \midrule
+  \endhead
+
+  \midrule
+  \multicolumn{4}{r}{\zihao{5}\songti （续下页）} \\
+  \endfoot
+
+  \bottomrule
+  \endlastfoot
+
+  $m_c$      & 移动底盘等效质量       & 12.50 & kg \\
+  $L_w$      & 左右驱动轮轮距         & 0.420 & m \\
+  $r_w$      & 驱动轮标称半径         & 0.085 & m \\
+  $J_z$      & 平台绕垂直轴转动惯量   & 0.680 & $\mathrm{kg\cdot m^2}$ \\
+  $f_s$      & 状态估计与控制采样频率 & 100   & Hz \\
+  $N_p$      & 模型预测控制预测时域   & 20    & — \\
+  $N_c$      & 模型预测控制控制时域   & 8     & — \\
+  $v_{\max}$ & 最大允许线速度约束     & 1.50  & $\mathrm{m/s}$ \\
+\end{longtable}
+
+\end{thesisappendix}

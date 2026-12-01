@@ -1,41 +1,22 @@
 # ============================================================================
-# 深圳技术大学本科毕业论文（设计）LaTeX 模板 Makefile
+# SZTU-Thesis 顶层 Makefile
 # ============================================================================
 
-THESIS   := sztuthesis_main
-TEX_DIR  := content
+.PHONY: all thesis clean wordcount zip
 
-.PHONY: all pvc view wordcount clean cleanall coverimg zip
+all:
+	@bash build.sh
 
-all: $(THESIS).pdf
-
-$(THESIS).pdf: $(THESIS).tex $(wildcard $(TEX_DIR)/*.tex) $(wildcard *.bib) SZTUthesis.cls
-	@bash ./build.sh
-
-pvc:
-	latexmk -xelatex -pvc $(THESIS).tex
-
-view: $(THESIS).pdf
-	@if command -v open >/dev/null 2>&1; then \
-		open $(THESIS).pdf; \
-	elif command -v xdg-open >/dev/null 2>&1; then \
-		xdg-open $(THESIS).pdf; \
-	else \
-		echo "请手动打开 $(THESIS).pdf"; \
-	fi
-
-wordcount:
-	@texcount $(THESIS).tex -inc -ch-only | awk '/total/ {getline; print "纯中文字数\t\t\t:",$$4}'
-	@texcount $(THESIS).tex -inc -chinese | awk '/total/ {getline; print "总字数（英文单词 + 中文字）\t:",$$4}'
-
-coverimg:
-	@bash ./build.sh --coverimg
+thesis:
+	@bash build.sh 05
 
 clean:
-	@bash ./texclear.sh
+	@bash texclear.sh
 
-cleanall: clean
-	@rm -f $(THESIS).pdf
+wordcount:
+	@texcount -ch -inc "本科/05-毕业论文/main.tex"
 
-zip:
-	git archive --format=zip --output=thesis.zip HEAD
+zip: clean
+	@rm -f SZTU-Thesis.zip
+	@zip -qr SZTU-Thesis.zip README.md LICENSE build.sh texclear.sh Makefile .vscode template 本科 研究生
+	@echo "已打包生成 SZTU-Thesis.zip"
