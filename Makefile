@@ -1,42 +1,41 @@
-# modified from SJTU THESIS PROJECT
+# ============================================================================
+# 深圳技术大学本科毕业论文（设计）LaTeX 模板 Makefile
+# ============================================================================
 
-THESIS = sztuthesis_main
-# TEX, BIB, TEST dir
-TEX_DIR = content
-BIB_DIR = .
+THESIS   := sztuthesis_main
+TEX_DIR  := content
 
-# Option for latexmk
-LATEXMK_OPT_BASE = -xelatex -gg -silent
-LATEXMK_OPT = $(LATEXMK_OPT_BASE) -f
-LATEXMK_OPT_PVC = $(LATEXMK_OPT_BASE) -pvc
+.PHONY: all pvc view wordcount clean cleanall coverimg zip
 
 all: $(THESIS).pdf
 
-.PHONY : all cleanall pvc view wordcount git zip
+$(THESIS).pdf: $(THESIS).tex $(wildcard $(TEX_DIR)/*.tex) $(wildcard *.bib) SZTUthesis.cls
+	@bash ./build.sh
 
-$(THESIS).pdf : $(THESIS).tex $(TEX_DIR)/*.tex $(BIB_DIR)/*.bib SZTUthesis.cls Makefile
-	-latexmk $(LATEXMK_OPT) $(THESIS)
+pvc:
+	latexmk -xelatex -pvc $(THESIS).tex
 
-pvc :
-	latexmk $(LATEXMK_OPT_PVC) $(THESIS)
-
-view : $(THESIS).pdf
-#Mac user
-	open $<
-#Linux user
-	#xdg-open $<
+view: $(THESIS).pdf
+	@if command -v open >/dev/null 2>&1; then \
+		open $(THESIS).pdf; \
+	elif command -v xdg-open >/dev/null 2>&1; then \
+		xdg-open $(THESIS).pdf; \
+	else \
+		echo "请手动打开 $(THESIS).pdf"; \
+	fi
 
 wordcount:
 	@texcount $(THESIS).tex -inc -ch-only | awk '/total/ {getline; print "纯中文字数\t\t\t:",$$4}'
 	@texcount $(THESIS).tex -inc -chinese | awk '/total/ {getline; print "总字数（英文单词 + 中文字）\t:",$$4}'
 
-clean :
-	-@latexmk -c -silent 2> /dev/null
-	-@rm -f $(TEX_DIR)/*.aux 2> /dev/null || true
+coverimg:
+	@bash ./build.sh --coverimg
 
-cleanall :
-	-@latexmk -C -silent 2> /dev/null
-	-@rm -f $(TEX_DIR)/*.aux 2> /dev/null || true
+clean:
+	@bash ./texclear.sh
 
-zip :
-	git archive --format zip --output thesis.zip master
+cleanall: clean
+	@rm -f $(THESIS).pdf
+
+zip:
+	git archive --format=zip --output=thesis.zip HEAD
