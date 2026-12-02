@@ -179,6 +179,7 @@ bash tools/clean.sh            # 清理全仓库编译中间文件（保留已�
 | `chapter-break` | **`true`** \| `false` | 正文各章（`\section`）是否另起新页 |
 | `color-links` | **`false`** \| `true` | `false` 全黑链接（打印与归档提交）；`true` 彩色链接（电子审阅） |
 | `blind-review` | **`false`** \| `true` | 盲审匿名模式，自动隐去封面姓名、学号与指导教师 |
+| `thesis-margin` / `form-margin` | 长度值（默认论文 `31.7mm` / 表格 `25mm`） | 按需覆盖毕业论文或过程管理表格的左右页边距 |
 
 ### 常见排版提示
 

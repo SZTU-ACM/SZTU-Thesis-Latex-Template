@@ -8,7 +8,7 @@
 %% ============================================================================
 
 \NeedsTeXFormat{LaTeX2e}[2020/10/01]
-\ProvidesClass{sztuform}[2026/12/02 2026.12.003 SZTU Graduation Forms Class]
+\ProvidesClass{sztuform}[2026/12/02 2026.12.004 SZTU Graduation Forms Class]
 
 \ProcessOptions\relax
 
@@ -40,17 +40,22 @@
 \RequirePackage{hyperref}
 
 %% ----------------------------------------------------------------------------
-%% 1. 页面几何与基础排版参数（对齐学校全套 Word 表格：A4，上下 25.4mm，左右 31.8mm）
+%% 1. 页面几何与基础排版参数（A4 四边均衡 25mm 边距，版心净宽 160mm）
 %% ----------------------------------------------------------------------------
 \geometry{
   a4paper,
-  top        = 25.4mm,
-  bottom     = 25.4mm,
-  left       = 31.8mm,
-  right      = 31.8mm,
+  top        = 25.0mm,
+  bottom     = 25.0mm,
+  left       = 25.0mm,
+  right      = 25.0mm,
   headheight = 0pt,
   headsep    = 0pt,
   footskip   = 10mm
+}
+\AtEndPreamble{%
+  \ifdefempty{\sztu@formmargin}{}{%
+    \geometry{left=\sztu@formmargin, right=\sztu@formmargin}%
+  }%
 }
 
 \graphicspath{{./figures/}{./images/}{\sztu@templatedir assets/}}
@@ -97,19 +102,19 @@
 
 \RenewDocumentEnvironment{figure}{O{htbp}}{%
   \par\addvspace{6pt}%
-  \begingroup
+  \noindent\begin{minipage}{\linewidth}%
     \centering
     \setlength{\parindent}{0pt}%
     \def\@captype{figure}%
 }{%
     \par
-  \endgroup
+  \end{minipage}\par
   \addvspace{6pt}%
 }
 
 \RenewDocumentEnvironment{table}{O{htbp}}{%
   \par\addvspace{6pt}%
-  \begingroup
+  \noindent\begin{minipage}{\linewidth}%
     \centering
     \setlength{\parindent}{0pt}%
     \zihao{5}\songti
@@ -117,7 +122,7 @@
     \def\@captype{table}%
 }{%
     \par
-  \endgroup
+  \end{minipage}\par
   \addvspace{6pt}%
 }
 
@@ -194,10 +199,10 @@
     \draw[black, line width=0.4pt] ([yshift=-0.2pt]frame.north west) -- ([yshift=-0.2pt]frame.north east);
   },
   width              = \linewidth,
-  left               = 6pt,
-  right              = 6pt,
-  top                = 5.5pt,
-  bottom             = 6pt,
+  left               = 8pt,
+  right              = 8pt,
+  top                = 6.5pt,
+  bottom             = 7pt,
   parbox             = false,
   before             = {\par\nointerlineskip},
   after              = {\par\nointerlineskip},
@@ -216,10 +221,10 @@
 \newcommand{\sztu@topmeta@two}[4]{%
   \noindent\hbox to \linewidth{%
     {\zihao{4}\heiti #1：}%
-    \SztuUlineBox{50mm}{\zihao{4}\songti}{#2}%
+    \SztuUlineBox{56mm}{\zihao{4}\songti}{#2}%
     \hfill
     {\zihao{4}\heiti #3：}%
-    \SztuUlineBox{46mm}{\zihao{4}\songti}{#4}%
+    \SztuUlineBox{52mm}{\zihao{4}\songti}{#4}%
   }\par\vspace{5pt}%
 }
 
@@ -294,30 +299,30 @@
       {\zihao{4}\bfseries\heiti （~\ifdefempty{\@gradyear}{\hspace{2em}}{\@gradyear}~届）\par}
     \end{center}
     \vspace{22mm}
-    \noindent
-    \begin{tabular}[t]{@{}l@{}l@{}}
-      {\rule[-0.5em]{0pt}{2.0em}\zihao{3}\heiti 题目：} &
-      \SztuAutoTitleUline{\dimexpr\linewidth-4.2em\relax}{\zihao{3}\kaishu}{\titlecnSingleLine}
-    \end{tabular}\par
+    \begin{center}
+      \begin{tabular}[t]{@{}l@{}l@{}}
+        {\rule[-0.5em]{0pt}{2.0em}\zihao{3}\heiti 题目：} &
+        \SztuAutoTitleUline{132mm}{\zihao{3}\kaishu}{\titlecnSingleLine}
+      \end{tabular}
+    \end{center}
     \vfill
-    \begingroup
+    \begin{center}
       \renewcommand{\arraystretch}{2.2}%
-      \noindent
-      \begin{tabular}{@{}l@{}c@{\hspace{1.0em}}l@{}c@{}}
+      \begin{tabular}{@{}l@{}c@{\hspace{1.4em}}l@{}c@{}}
         {\zihao{3}\heiti\makebox[4.2em][s]{学院}：} &
-          \SztuUlineBox{40mm}{\zihao{4}\songti}{\SztuDepartment} &
+          \SztuUlineBox{44mm}{\zihao{4}\songti}{\SztuDepartment} &
         {\zihao{3}\heiti\makebox[4.2em][s]{专业}：} &
-          \SztuUlineBox{40mm}{\zihao{4}\songti}{\SztuMajor} \\
+          \SztuUlineBox{44mm}{\zihao{4}\songti}{\SztuMajor} \\
         {\zihao{3}\heiti\makebox[4.2em][s]{班级}：} &
-          \SztuUlineBox{40mm}{\zihao{4}\songti}{\SztuClass} &
+          \SztuUlineBox{44mm}{\zihao{4}\songti}{\SztuClass} &
         {\zihao{3}\heiti\makebox[4.2em][s]{学号}：} &
-          \SztuUlineBox{40mm}{\zihao{4}\songti}{\SztuStudentID} \\
+          \SztuUlineBox{44mm}{\zihao{4}\songti}{\SztuStudentID} \\
         {\zihao{3}\heiti\makebox[4.2em][s]{学生姓名}：} &
-          \SztuUlineBox{40mm}{\zihao{4}\songti}{\SztuAuthor} &
+          \SztuUlineBox{44mm}{\zihao{4}\songti}{\SztuAuthor} &
         {\zihao{3}\heiti\makebox[4.2em][s]{指导教师}：} &
-          \SztuUlineBox{40mm}{\zihao{4}\songti}{\SztuSupervisor} \\
-      \end{tabular}\par
-    \endgroup
+          \SztuUlineBox{44mm}{\zihao{4}\songti}{\SztuSupervisor} \\
+      \end{tabular}
+    \end{center}
     \vspace{16mm}
   \endgroup
   \clearpage
@@ -328,7 +333,7 @@
     {\centering\zihao{4}\bfseries\heiti 本科生毕业论文（设计）须知\par}
     \vspace{12mm}
     {\zihao{-4}\songti\linespread{2.1}\selectfont
-      \begin{enumerate}[label=\arabic*．, leftmargin=2.2em, itemsep=8pt]
+      \begin{enumerate}[label=\arabic*．, leftmargin=2.6em, rightmargin=0.6em, itemsep=8pt]
         \item 努力学习、勤于实践、勇于创新，保质保量地完成任务书规定的内容。
         \item 独立完成规定的工作任务，不弄虚作假，不抄袭别人的工作内容。
         \item 实验时，爱护仪器设备，节约材料，严格遵守操作规程及实验室有关制度。
@@ -432,11 +437,11 @@
   \vspace{6pt}%
   %% 6 列精确网格表头
   \setlength{\sztu@prop@sum}{\dimexpr\linewidth - 12\tabcolsep - 7\arrayrulewidth\relax}%
-  \setlength{\sztu@prop@cA}{\dimexpr 0.16\sztu@prop@sum\relax}%
-  \setlength{\sztu@prop@cB}{\dimexpr 0.19\sztu@prop@sum\relax}%
-  \setlength{\sztu@prop@cC}{\dimexpr 0.10\sztu@prop@sum\relax}%
+  \setlength{\sztu@prop@cA}{\dimexpr 0.15\sztu@prop@sum\relax}%
+  \setlength{\sztu@prop@cB}{\dimexpr 0.17\sztu@prop@sum\relax}%
+  \setlength{\sztu@prop@cC}{\dimexpr 0.09\sztu@prop@sum\relax}%
   \setlength{\sztu@prop@cD}{\dimexpr 0.21\sztu@prop@sum\relax}%
-  \setlength{\sztu@prop@cE}{\dimexpr 0.10\sztu@prop@sum\relax}%
+  \setlength{\sztu@prop@cE}{\dimexpr 0.09\sztu@prop@sum\relax}%
   \setlength{\sztu@prop@cF}{\dimexpr \sztu@prop@sum - \sztu@prop@cA - \sztu@prop@cB - \sztu@prop@cC - \sztu@prop@cD - \sztu@prop@cE\relax}%
   \noindent
   \begin{tabular}{|C{\sztu@prop@cA}|C{\sztu@prop@cB}|C{\sztu@prop@cC}|C{\sztu@prop@cD}|C{\sztu@prop@cE}|C{\sztu@prop@cF}|}
@@ -830,17 +835,17 @@
 
 \newcommand{\sztu@render@defense@header}{%
   \noindent\hbox to \linewidth{%
-    {\zihao{-4}\heiti 答辩时间：}\SztuUlineBox{50mm}{\zihao{-4}\songti}{\SztuDefenseDate}%
+    {\zihao{-4}\heiti 答辩时间：}\SztuUlineBox{54mm}{\zihao{-4}\songti}{\SztuDefenseDate}%
     \hfill
-    {\zihao{-4}\heiti 地点：}\SztuUlineBox{42mm}{\zihao{-4}\songti}{\SztuDefensePlace}%
+    {\zihao{-4}\heiti 地点：}\SztuUlineBox{46mm}{\zihao{-4}\songti}{\SztuDefensePlace}%
   }\par\vspace{5pt}%
   \setlength{\sztu@def@sum}{\dimexpr\linewidth - 14\tabcolsep - 8\arrayrulewidth\relax}%
-  \setlength{\sztu@def@cA}{\dimexpr 0.14\sztu@def@sum\relax}%
-  \setlength{\sztu@def@cB}{\dimexpr 0.16\sztu@def@sum\relax}%
-  \setlength{\sztu@def@cC}{\dimexpr 0.13\sztu@def@sum\relax}%
-  \setlength{\sztu@def@cD}{\dimexpr 0.15\sztu@def@sum\relax}%
-  \setlength{\sztu@def@cE}{\dimexpr 0.14\sztu@def@sum\relax}%
-  \setlength{\sztu@def@cF}{\dimexpr 0.10\sztu@def@sum\relax}%
+  \setlength{\sztu@def@cA}{\dimexpr 0.13\sztu@def@sum\relax}%
+  \setlength{\sztu@def@cB}{\dimexpr 0.13\sztu@def@sum\relax}%
+  \setlength{\sztu@def@cC}{\dimexpr 0.09\sztu@def@sum\relax}%
+  \setlength{\sztu@def@cD}{\dimexpr 0.25\sztu@def@sum\relax}%
+  \setlength{\sztu@def@cE}{\dimexpr 0.11\sztu@def@sum\relax}%
+  \setlength{\sztu@def@cF}{\dimexpr 0.09\sztu@def@sum\relax}%
   \setlength{\sztu@def@cG}{\dimexpr \sztu@def@sum - \sztu@def@cA - \sztu@def@cB - \sztu@def@cC - \sztu@def@cD - \sztu@def@cE - \sztu@def@cF\relax}%
   \noindent
   \begin{tabular}{|C{\sztu@def@cA}|C{\sztu@def@cB}|C{\sztu@def@cC}|C{\sztu@def@cD}|C{\sztu@def@cE}|C{\sztu@def@cF}|C{\sztu@def@cG}|}
@@ -1132,43 +1137,46 @@
   \pagestyle{empty}%
   \begingroup
     \setlength{\parindent}{0pt}%
-    \vspace*{6mm}
-    \begin{center}
+    \vspace*{4mm}
+    {\centering
       \includegraphics[width=26mm]{sztu.png}\par
-      \vspace{16mm}
+      \vspace{13mm}
       {\fontsize{21pt}{28pt}\selectfont\bfseries\xiaobiaosong 深圳技术大学本科毕业论文（设计）\par}
-    \end{center}
-    \vspace{16mm}
-    \begingroup
-      \renewcommand{\arraystretch}{2.25}%
-      \noindent
-      \begin{tabular}{@{}l@{}c@{\hspace{1.0em}}l@{}c@{}}
+    }
+    \vspace{14mm}
+    {\centering
+      \renewcommand{\arraystretch}{2.2}%
+      \begin{tabular}{@{}l@{}c@{\hspace{1.4em}}l@{}c@{}}
         {\zihao{3}\xiaobiaosong\makebox[4.2em][s]{学院}：} &
-          \SztuUlineBox{40mm}{\zihao{4}\songti}{\SztuDepartment} &
+          \SztuUlineBox{44mm}{\zihao{4}\songti}{\SztuDepartment} &
         {\zihao{3}\xiaobiaosong\makebox[4.2em][s]{专业}：} &
-          \SztuUlineBox{40mm}{\zihao{4}\songti}{\SztuMajor} \\
+          \SztuUlineBox{44mm}{\zihao{4}\songti}{\SztuMajor} \\
         {\zihao{3}\xiaobiaosong\makebox[4.2em][s]{学生姓名}：} &
-          \SztuUlineBox{40mm}{\zihao{4}\songti}{\SztuAuthor} &
+          \SztuUlineBox{44mm}{\zihao{4}\songti}{\SztuAuthor} &
         {\zihao{3}\xiaobiaosong\makebox[4.2em][s]{学号}：} &
-          \SztuUlineBox{40mm}{\zihao{4}\songti}{\SztuStudentID} \\
+          \SztuUlineBox{44mm}{\zihao{4}\songti}{\SztuStudentID} \\
         {\zihao{3}\xiaobiaosong\makebox[4.2em][s]{导师姓名}：} &
-          \SztuUlineBox{40mm}{\zihao{4}\songti}{\SztuSupervisor} &
+          \SztuUlineBox{44mm}{\zihao{4}\songti}{\SztuSupervisor} &
         {\zihao{3}\xiaobiaosong\makebox[4.2em][s]{论文成绩}：} &
-          \SztuUlineBox{40mm}{\zihao{4}\songti}{\sztu@arch@score} \\
+          \SztuUlineBox{44mm}{\zihao{4}\songti}{\sztu@arch@score} \\
       \end{tabular}\par
-    \endgroup
-    \vspace{18mm}
-    {\zihao{3}\xiaobiaosong 档案内容：\par}
-    \vspace{4mm}
-    {\zihao{4}\xiaobiaosong\renewcommand{\arraystretch}{1.95}%
-      \noindent
-      \begin{tabular}{@{}p{64mm}p{78mm}@{}}
-        1.~任务书         & 6.~答辩记录表 \\
-        2.~开题报告       & 7.~成绩考核表 \\
-        3.~中期检查表     & 8.~毕业论文（设计）（含诚信声明） \\
-        4.~指导教师评审表 & 9.~其他 \\
-        5.~评阅人评审表   & \\
-      \end{tabular}\par
+    }
+    \vspace{15mm}
+    {\centering
+      \begin{minipage}{148mm}
+        {\zihao{3}\xiaobiaosong 档案内容：\par}
+        \vspace{4mm}
+        {\zihao{4}\xiaobiaosong\renewcommand{\arraystretch}{1.9}%
+          \noindent
+          \begin{tabular}{@{}p{64mm}@{\hspace{4mm}}p{80mm}@{}}
+            1.~任务书         & 6.~答辩记录表 \\
+            2.~开题报告       & 7.~成绩考核表 \\
+            3.~中期检查表     & 8.~毕业论文（设计）（含诚信声明） \\
+            4.~指导教师评审表 & 9.~其他 \\
+            5.~评阅人评审表   & \\
+          \end{tabular}\par
+        }
+      \end{minipage}\par
     }
   \endgroup
 }

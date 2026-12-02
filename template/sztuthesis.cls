@@ -6,7 +6,7 @@
 %% ============================================================================
 
 \NeedsTeXFormat{LaTeX2e}[2020/10/01]
-\ProvidesClass{sztuthesis}[2026/12/02 2026.12.003 Shenzhen Technology University Thesis Class]
+\ProvidesClass{sztuthesis}[2026/12/02 2026.12.004 Shenzhen Technology University Thesis Class]
 
 \ProcessOptions\relax
 
@@ -68,6 +68,11 @@
   headheight = 15pt,
   headsep    = 10mm,
   footskip   = 10mm
+}
+\AtEndPreamble{%
+  \ifdefempty{\sztu@thesismargin}{}{%
+    \geometry{left=\sztu@thesismargin, right=\sztu@thesismargin}%
+  }%
 }
 
 \graphicspath{{./figures/}{./images/}{\sztu@templatedir assets/}}

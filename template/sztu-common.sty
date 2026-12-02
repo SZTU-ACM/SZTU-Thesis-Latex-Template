@@ -7,7 +7,7 @@
 %% ============================================================================
 
 \NeedsTeXFormat{LaTeX2e}[2020/10/01]
-\ProvidesPackage{sztu-common}[2026/12/02 2026.12.003 SZTU Shared Typography and Metadata Core]
+\ProvidesPackage{sztu-common}[2026/12/02 2026.12.004 SZTU Shared Typography and Metadata Core]
 
 \RequirePackage{iftex}
 \RequireXeTeX
@@ -22,7 +22,7 @@
 \RequirePackage[normalem]{ulem}
 \RequirePackage{xeCJKfntef}
 \RequirePackage{tikz}
-\IfFileExists{metalogo.sty}{\RequirePackage{metalogo}}{\providecommand{\XeLaTeX}{Xe\LaTeX}}
+\providecommand{\XeLaTeX}{Xe\LaTeX}
 
 %% ----------------------------------------------------------------------------
 %% 1. 模板资源目录自动定位
@@ -184,6 +184,8 @@
 
 \def\sztu@bibheading{bracket}
 \def\sztu@pagestyle{total}
+\def\sztu@thesismargin{}
+\def\sztu@formmargin{}
 \def\sztu@coverfields{author,department,major,student-id,supervisor,supervisor-title,date}
 
 \pgfkeys{
@@ -216,6 +218,8 @@
   college-seal/.store in     = \@collegeseal,
   bib-heading/.store in      = \sztu@bibheading,
   page-style/.store in       = \sztu@pagestyle,
+  thesis-margin/.store in    = \sztu@thesismargin,
+  form-margin/.store in      = \sztu@formmargin,
   cover-fields/.store in     = \sztu@coverfields,
   cover-style/.is choice,
   cover-style/default/.code  = {\def\sztu@coverfields{author,department,major,student-id,supervisor,supervisor-title,date}},
