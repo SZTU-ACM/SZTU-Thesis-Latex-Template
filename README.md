@@ -105,12 +105,12 @@ SZTU-Thesis/
 
 ## 编译方式与工具脚本
 
-[`tools/`](tools/) 目录同时提供原生 Windows 批处理脚本（`.bat`）与 macOS / Linux / Git Bash 脚本（`.sh`），所有本地生成的编辑器配置与压缩包均已列入 `.gitignore`，不会污染版本控制状态。
+[`tools/`](tools/) 目录同时提供原生 Windows 批处理脚本（`.bat`）与 macOS / Linux / Git Bash 脚本（`.sh`）。
 
 ### Visual Studio Code（推荐桌面环境）
 
 1. 安装扩展 **LaTeX Workshop**（`James-Yu.latex-workshop`），使用 VS Code 打开本仓库根目录。
-2. 首次使用时执行一次本地配置初始化脚本（按需在本地生成 `.vscode/settings.json`，后续调整个人编辑器偏好不会产生 Git 修改冲突）：
+2. 首次使用时执行一次初始化脚本生成本地 `.vscode/settings.json`：
    - **Windows（CMD / PowerShell / 双击运行）**：`.\tools\setup-vscode.bat`
    - **macOS / Linux / Git Bash**：`bash tools/setup-vscode.sh`
 3. 打开任意阶段目录下的 `内容.tex` 或论文 `chapters/*.tex` 编辑保存（文件首行已声明 `%!TEX root` 指向对应 `main.tex`），按 <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>B</kbd>（macOS 为 <kbd>⌘</kbd>+<kbd>⌥</kbd>+<kbd>B</kbd>）即可单独编译当前正在撰写的文档。
@@ -195,7 +195,7 @@ bash tools/clean.sh            # 清理全仓库编译中间文件（保留已�
 ### 常见排版提示
 
 - **人工智能工具使用声明填写**：只需编辑 [`本科/06-人工智能工具使用声明/内容.tex`](本科/06-人工智能工具使用声明/内容.tex) 一处，`05-毕业论文` 前置部分与 `06-人工智能工具使用声明` 独立归档表会自动共享同一份数据。填写模型时须具体到版本号（如 `DeepSeek-V3.2`），不得笼统填写“AI”或“辅助写作”；若全程未使用任何人工智能工具，设置 `\SetAIUnused{true}` 即可自动勾选对应方框并在首行填入“无”。
-- **超长题名与单位自适应**：论文封面与任务书封面题名若需指定断行位置，可在 `title-cn` 中插入 `\\`，超出单行槽宽时将自动折为多行等宽下划线，不会横向压扁字形；页眉、诚信声明及各过程表格会自动将题名合为单行。
+- **超长题名与单位自适应**：论文封面与任务书封面长题名自动折为多行等宽下划线，如需指定断行位置可在 `title-cn` 中插入 `\\`；页眉、诚信声明及各过程表格会自动将题名合为单行。
 - **过程表格内插图与插表**：在 `01-任务书`、`02-开题报告`、`04-中期检查表` 的正文环境内，可直接使用与毕业论文相同的 `\begin{figure}...\end{figure}`、`\begin{table}...\end{table}`（推荐 `tabularx` 配合 `booktabs` 三线表）及 `\begin{lstlisting}...\end{lstlisting}` 环境，多页内容会自动分页并闭合表格上下边框。
 - **英文文献专有名词保护**：在 `references.bib` 中录入英文题名时，专有名词缩写（如 `{LaTeX}`、`{FPGA}`、`{IEEE}`、`{PID}`）请用花括号包裹，防止按国家标准句首大写规则转换时变为小写。
 

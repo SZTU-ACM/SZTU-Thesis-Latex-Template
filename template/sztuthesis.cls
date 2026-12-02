@@ -6,7 +6,7 @@
 %% ============================================================================
 
 \NeedsTeXFormat{LaTeX2e}[2020/10/01]
-\ProvidesClass{sztuthesis}[2026/12/02 2026.12.005 Shenzhen Technology University Thesis Class]
+\ProvidesClass{sztuthesis}[2026/12/02 2026.12.006 Shenzhen Technology University Thesis Class]
 
 \ProcessOptions\relax
 

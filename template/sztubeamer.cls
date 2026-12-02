@@ -7,7 +7,7 @@
 %% ============================================================================
 
 \NeedsTeXFormat{LaTeX2e}[2020/10/01]
-\ProvidesClass{sztubeamer}[2026/12/02 2026.12.005 SZTU Thesis Defense Beamer Class]
+\ProvidesClass{sztubeamer}[2026/12/02 2026.12.006 SZTU Thesis Defense Beamer Class]
 
 \ProcessOptions\relax
 
