@@ -2,12 +2,12 @@
 %% sztu-common.sty — 深圳技术大学学位论文与毕业设计模板公共基础宏包
 %% ----------------------------------------------------------------------------
 %% 职责：跨平台字库加载、全局课题与个人信息键值接口（\sztuprofile / \sztusetup）、
-%%       超长文本自适应排版、矢量勾选框与签名占位基础原语。
+%%       超长文本自适应折行与缩放、矢量勾选框、签名原语及人工智能工具使用声明引擎。
 %% 开源协议：MIT License (Copyright (c) 2021-2026 SZTU-ACM)
 %% ============================================================================
 
 \NeedsTeXFormat{LaTeX2e}[2020/10/01]
-\ProvidesPackage{sztu-common}[2026/12/02 2026.12.004 SZTU Shared Typography and Metadata Core]
+\ProvidesPackage{sztu-common}[2026/12/02 2026.12.005 SZTU Shared Typography and Metadata Core]
 
 \RequirePackage{iftex}
 \RequireXeTeX
@@ -15,6 +15,8 @@
 \RequirePackage{etoolbox}
 \RequirePackage{pgfkeys}
 \RequirePackage{xstring}
+\RequirePackage{array}
+\RequirePackage{longtable}
 \RequirePackage{graphicx}
 \RequirePackage[export]{adjustbox}
 \RequirePackage{listings}
@@ -153,6 +155,8 @@
 \blindreviewfalse
 \newif\ifsztu@chapterbreak
 \sztu@chapterbreaktrue
+\newif\ifsztu@aistatement
+\sztu@aistatementtrue
 
 \def\@titlecn{深圳技术大学本科毕业论文（设计）题目}
 \def\@subtitlecn{}
@@ -163,13 +167,15 @@
 \def\@department{}
 \def\@priormajor{}
 \def\@studentclass{}
-\def\@gradyear{2026}
+\def\@gradyear{2027}
 \def\@supervisor{}
 \def\@supervisortitle{}
 \def\@subsupervisor{}
 \def\@reviewer{}
 \def\@reviewertitle{}
 \def\@thesisdate{}
+\def\@draftdate{}
+\def\@statementdate{}
 \def\@midtermdate{}
 \def\@defensedate{}
 \def\@defenseplace{}
@@ -182,11 +188,12 @@
 \def\@leadersign{}
 \def\@collegeseal{}
 
-\def\sztu@bibheading{bracket}
+\def\sztu@stage{final}
+\def\sztu@bibheading{section}
 \def\sztu@pagestyle{total}
 \def\sztu@thesismargin{}
 \def\sztu@formmargin{}
-\def\sztu@coverfields{author,department,major,student-id,supervisor,supervisor-title,date}
+\def\sztu@coverfields{author,department,major,student-id,supervisor,date}
 
 \pgfkeys{
   /sztu/.is family, /sztu,
@@ -206,6 +213,9 @@
   reviewer/.store in         = \@reviewer,
   reviewer-title/.store in   = \@reviewertitle,
   date/.store in             = \@thesisdate,
+  final-date/.store in       = \@thesisdate,
+  draft-date/.store in       = \@draftdate,
+  statement-date/.store in   = \@statementdate,
   midterm-date/.store in     = \@midtermdate,
   defense-date/.store in     = \@defensedate,
   defense-place/.store in    = \@defenseplace,
@@ -221,9 +231,16 @@
   thesis-margin/.store in    = \sztu@thesismargin,
   form-margin/.store in      = \sztu@formmargin,
   cover-fields/.store in     = \sztu@coverfields,
+  stage/.is choice,
+  stage/final/.code          = {\def\sztu@stage{final}},
+  stage/draft/.code          = {\def\sztu@stage{draft}},
+  ai-statement/.is choice,
+  ai-statement/true/.code    = {\sztu@aistatementtrue},
+  ai-statement/false/.code   = {\sztu@aistatementfalse},
   cover-style/.is choice,
-  cover-style/default/.code  = {\def\sztu@coverfields{author,department,major,student-id,supervisor,supervisor-title,date}},
-  cover-style/hse/.code      = {\def\sztu@coverfields{author,student-id,major,department,supervisor,supervisor-title,date}},
+  cover-style/default/.code     = {\def\sztu@coverfields{author,department,major,student-id,supervisor,date}},
+  cover-style/hse/.code         = {\def\sztu@coverfields{author,student-id,major,department,supervisor,date}},
+  cover-style/legacy2026/.code  = {\def\sztu@coverfields{author,department,major,student-id,supervisor,supervisor-title,date}},
   blind-review/.is choice,
   blind-review/true/.code    = {\blindreviewtrue},
   blind-review/false/.code   = {\blindreviewfalse},
@@ -258,6 +275,8 @@
 \tl_new:N \g_sztu_titlecn_single_tl
 \tl_new:N \g_sztu_titleen_single_tl
 
+\cs_generate_variant:Nn \tl_if_blank:nTF { eTF, VTF }
+
 \cs_new_protected:Npn \sztu_sync_single_titles:
   {
     \tl_gset:NV \g_sztu_titlecn_single_tl \@titlecn
@@ -284,10 +303,36 @@
 \newcommand*{\titlecnSingleLine}{\tl_use:N \g_sztu_titlecn_single_tl}
 \newcommand*{\titleenSingleLine}{\tl_use:N \g_sztu_titleen_single_tl}
 
+%% 根据 stage（draft=答辩前初稿，final=答辩后终稿）解析当前生效提交日期
+\newcommand*{\SztuEffectiveDate}{%
+  \str_if_eq:VnTF \sztu@stage {draft}
+    {
+      \tl_if_blank:VTF \@draftdate { \@thesisdate } { \@draftdate }
+    }
+    { \@thesisdate }%
+}
+
+%% 声明页签署日期（优先取显式 statement-date，否则同步当前生效提交日期）
+\newcommand*{\SztuStatementDate}{%
+  \tl_if_blank:VTF \@statementdate { \SztuEffectiveDate } { \@statementdate }%
+}
+
+%% 指导教师组合输出（如有两位导师，副导师放后并以全角分号隔开）
+\newcommand*{\SztuSupervisorsCombined}{%
+  \tl_if_blank:VTF \@subsupervisor
+    { \@supervisor }
+    {
+      \tl_if_blank:VTF \@supervisor
+        { \@subsupervisor }
+        { \@supervisor ； \@subsupervisor }
+    }%
+}
+
 %% ----------------------------------------------------------------------------
-%% 4. 自适应宽度缩放与下划线填空原语
+%% 4. 自适应宽度缩放与多行不压扁下划线填空原语
 %% ----------------------------------------------------------------------------
 \box_new:N \l__sztu_measure_box
+\box_new:N \l__sztu_line_hbox
 \dim_new:N \l__sztu_target_dim
 
 %% \SztuFitWidth{最大宽度}{内容}：未超宽原样输出，超宽则仅在水平方向等高压缩
@@ -318,20 +363,58 @@
 \NewDocumentCommand{\SztuUlineBox}{m m +m}
   { \sztu_uline_box:nnn {#1} {#2} {#3} }
 
-%% \SztuAutoTitleUline{槽宽}{字体命令}{单行题名}：短题名居中单行下划线，超长题名自动多行下划线
+%% 逐行递归拆解段落盒子并逐行铺设等宽居中下划线（零横向压扁，支持手动 \\ 与超长自动折行）
+\cs_new_protected:Npn \__sztu_rebox_uline_rows:n #1
+  {
+    \unskip\unpenalty\unkern\unskip\unpenalty\unkern
+    \box_set_to_last:N \l__sztu_line_hbox
+    \box_if_empty:NF \l__sztu_line_hbox
+      {
+        \group_begin:
+          \__sztu_rebox_uline_rows:n {#1}
+        \group_end:
+        \nointerlineskip
+        \hbox_to_wd:nn {#1}
+          {
+            \rule[-0.52em]{0pt}{2.18em}%
+            \rlap{\rule[-0.42em]{#1}{0.65pt}}%
+            \hss \hbox_unpack_drop:N \l__sztu_line_hbox \hss
+          }
+      }
+  }
+
+%% \SztuAutoTitleUline{槽宽}{字体命令}{题名（可含 \\）}：绝不横向压扁，超出一行自动折为多行等宽下划线
 \NewDocumentCommand{\SztuAutoTitleUline}{m m +m}
   {
-    \hbox_set:Nn \l__sztu_measure_box { #2 #3 }
+    \leavevmode
     \dim_set:Nn \l__sztu_target_dim {#1}
-    \dim_compare:nNnTF { \box_wd:N \l__sztu_measure_box } > { 1.32\l__sztu_target_dim }
+    \tl_set:Nx \l_tmpa_tl {#3}
+    \tl_if_blank:VTF \l_tmpa_tl
       {
-        \parbox[t]{\l__sztu_target_dim}{%
-          \raggedright\emergencystretch=2em\linespread{1.45}\selectfont
-          #2\CJKunderline[thickness=0.6pt,depth=0.36em]{#3}%
-        }%
+        \vtop
+          {
+            \hbox_to_wd:nn { \l__sztu_target_dim }
+              { \rule[-0.52em]{0pt}{2.18em}\rlap{\rule[-0.42em]{\l__sztu_target_dim}{0.65pt}}\hss }
+            \nointerlineskip
+            \hbox_to_wd:nn { \l__sztu_target_dim }
+              { \rule[-0.52em]{0pt}{2.18em}\rlap{\rule[-0.42em]{\l__sztu_target_dim}{0.65pt}}\hss }
+          }
       }
       {
-        \sztu_uline_box:nnn {\l__sztu_target_dim} {#2} {#3}%
+        \vtop
+          {
+            \dim_set_eq:NN \hsize \l__sztu_target_dim
+            \linewidth = \hsize
+            \setlength{\parindent}{0pt}
+            \setlength{\parskip}{0pt}
+            \setlength{\leftskip}{0pt plus 1fil}
+            \setlength{\rightskip}{0pt plus 1fil}
+            \setlength{\parfillskip}{0pt}
+            \emergencystretch = 3em
+            \cs_set_nopar:Npn \\ { \unskip \break }
+            \noindent #2 #3 \par
+            \__sztu_rebox_uline_rows:n { \l__sztu_target_dim }
+          }
       }
   }
 \ExplSyntaxOff
@@ -351,7 +434,7 @@
 \newcommand*{\keywordscn}[1]{\gdef\@keywordscn{#1}}
 \newcommand*{\keywordsen}[1]{\gdef\@keywordsen{#1}}
 
-\def\sztu@date@year{2026}
+\def\sztu@date@year{2027}
 \def\sztu@date@month{5}
 \def\sztu@date@day{18}
 \pgfkeys{
@@ -382,7 +465,8 @@
 \newcommand*{\SztuSubSupervisor}{\@subsupervisor}
 \newcommand*{\SztuReviewer}{\@reviewer}
 \newcommand*{\SztuReviewerTitle}{\@reviewertitle}
-\newcommand*{\SztuDate}{\@thesisdate}
+\newcommand*{\SztuDate}{\SztuEffectiveDate}
+\newcommand*{\SztuDraftDate}{\@draftdate}
 \newcommand*{\SztuMidtermDate}{\@midtermdate}
 \newcommand*{\SztuDefenseDate}{\@defensedate}
 \newcommand*{\SztuDefensePlace}{\@defenseplace}
@@ -399,8 +483,6 @@
 }
 
 \ExplSyntaxOn
-\cs_generate_variant:Nn \tl_if_blank:nTF { eTF }
-
 \NewDocumentCommand{\SztuSigOrBlank}{O{12mm} m m}
   {
     \tl_if_blank:eTF {#2}
@@ -422,10 +504,204 @@
       { \hspace{2.4em}\SztuDateBlank }
       { #1 }
   }
+\NewDocumentCommand{\SztuDateOrUlineBlank}{m m}
+  {
+    \tl_if_blank:eTF {#2}
+      { \underline{\hspace{11mm}}年\underline{\hspace{6mm}}月\underline{\hspace{6mm}}日 }
+      { \SztuUlineBox{#1}{}{#2} }
+  }
 \ExplSyntaxOff
 
 %% ----------------------------------------------------------------------------
-%% 5. 插图自动防溢出包裹与长代码标识符智能软折行
+%% 5. 人工智能工具使用声明共享数据与版式引擎（供毕业论文与独立归档表共用）
+%% ----------------------------------------------------------------------------
+\newif\ifsztu@in@aistatement
+\sztu@in@aistatementfalse
+\newif\ifsztu@ai@unused
+\sztu@ai@unusedfalse
+\newcount\sztu@ai@cnt
+\sztu@ai@cnt=0
+\newcount\sztu@ai@tmpcnt
+\newcommand{\sztu@ai@rows}{}
+\def\sztu@ai@customdate{}
+
+\newcommand{\ClearAITools}{%
+  \global\sztu@ai@cnt=0\relax
+  \gdef\sztu@ai@rows{}%
+  \global\sztu@ai@unusedfalse
+  \gdef\sztu@ai@customdate{}%
+}
+
+\newcommand{\SetAIUnused}[1]{%
+  \IfStrEq{#1}{true}{\global\sztu@ai@unusedtrue}{%
+    \IfStrEq{#1}{1}{\global\sztu@ai@unusedtrue}{\global\sztu@ai@unusedfalse}%
+  }%
+}
+
+\newcommand{\SetAIStatementDate}[1]{\gdef\sztu@ai@customdate{#1}}
+
+%% 人工智能声明表格专用垂直居中列（9.5pt 紧凑对称内边距）
+\newcommand{\sztu@ai@strut}{\rule[-1.8pt]{0pt}{9.8pt}}
+\newcommand{\sztu@ai@cbegin}{\vspace*{3.4pt}\emergencystretch=1.5em\leavevmode\sztu@ai@strut\ignorespaces}
+\newcommand{\sztu@ai@cend}{\unskip\sztu@ai@strut\par\vspace*{3.4pt}}
+\newcolumntype{Y}[1]{>{\sztu@ai@cbegin\centering\arraybackslash}m{#1}<{\sztu@ai@cend}}
+\newcolumntype{Z}[1]{>{\sztu@ai@cbegin\raggedright\arraybackslash}m{#1}<{\sztu@ai@cend}}
+
+\newcommand{\sztu@ai@emitrow}[6]{%
+  #1 & #2 & #3 & #4 & #5 & #6 \\
+  \hline
+}
+
+\NewDocumentCommand{\AddAITool}{m m m +m m}{%
+  \global\advance\sztu@ai@cnt by 1\relax
+  \edef\sztu@ai@idx{\the\sztu@ai@cnt}%
+  \expandafter\g@addto@macro\expandafter\sztu@ai@rows\expandafter{%
+    \expandafter\sztu@ai@emitrow\expandafter{\sztu@ai@idx}{#1}{#2}{#3}{#4}{#5}%
+  }%
+}
+
+\newlength{\sztu@ai@mW}
+\newlength{\sztu@ai@mA}\newlength{\sztu@ai@mB}\newlength{\sztu@ai@mC}\newlength{\sztu@ai@mD}
+\newlength{\sztu@ai@tW}
+\newlength{\sztu@ai@tA}\newlength{\sztu@ai@tB}\newlength{\sztu@ai@tC}
+\newlength{\sztu@ai@tD}\newlength{\sztu@ai@tE}\newlength{\sztu@ai@tF}
+
+\ExplSyntaxOn
+\newcommand*{\sztu@ai@resolved@date}{%
+  \tl_if_blank:VTF \sztu@ai@customdate
+    { \SztuStatementDate }
+    { \sztu@ai@customdate }%
+}
+\ExplSyntaxOff
+
+\newcommand{\SztuRenderAIStatementBody}{%
+  \begingroup
+    \sztu@in@aistatementtrue
+    \hbadness=10000
+    \linespread{1.0}\selectfont
+    \setlength{\parindent}{0pt}%
+    \setlength{\parskip}{0pt}%
+    \setlength{\arrayrulewidth}{0.4pt}%
+    \renewcommand{\arraystretch}{0}%
+    %% 1) 顶部课题与个人信息四行网格表
+    \setlength{\tabcolsep}{4pt}%
+    \setlength{\sztu@ai@mW}{\dimexpr\linewidth - 8\tabcolsep - 5\arrayrulewidth\relax}%
+    \setlength{\sztu@ai@mA}{\dimexpr 0.16\sztu@ai@mW\relax}%
+    \setlength{\sztu@ai@mB}{\dimexpr 0.34\sztu@ai@mW\relax}%
+    \setlength{\sztu@ai@mC}{\dimexpr 0.16\sztu@ai@mW\relax}%
+    \setlength{\sztu@ai@mD}{\dimexpr \sztu@ai@mW - \sztu@ai@mA - \sztu@ai@mB - \sztu@ai@mC\relax}%
+    {\fontsize{9.5pt}{12.5pt}\selectfont\fangsong
+      \noindent
+      \begin{tabular}{|Y{\sztu@ai@mA}|Y{\sztu@ai@mB}|Y{\sztu@ai@mC}|Y{\sztu@ai@mD}|}
+        \hline
+        {\heiti 论文题目} &
+        \multicolumn{3}{Z{\dimexpr\sztu@ai@mB+\sztu@ai@mC+\sztu@ai@mD+4\tabcolsep+2\arrayrulewidth\relax}|}{\titlecnSingleLine} \\
+        \hline
+        {\heiti 学生姓名} & \ifblindreview\else\SztuAuthor\fi &
+        {\heiti 学号} & \ifblindreview\else\SztuStudentID\fi \\
+        \hline
+        {\heiti 所在学院} & \SztuDepartment &
+        {\heiti 专业} & \SztuMajor \\
+        \hline
+        {\heiti 指导教师} & \ifblindreview\else\SztuSupervisorsCombined\fi &
+        {\heiti 填表日期} & \sztu@ai@resolved@date \\
+        \hline
+      \end{tabular}\par
+    }%
+    \vspace{7pt}%
+    %% 2) 一、人工智能工具使用情况登记
+    {\fontsize{11pt}{15pt}\selectfont\bfseries\heiti 一、人工智能工具使用情况登记\par}%
+    \vspace{3.5pt}%
+    \setlength{\tabcolsep}{3.2pt}%
+    \setlength{\sztu@ai@tW}{\dimexpr\linewidth - 12\tabcolsep - 7\arrayrulewidth\relax}%
+    \setlength{\sztu@ai@tA}{\dimexpr 0.065\sztu@ai@tW\relax}%
+    \setlength{\sztu@ai@tB}{\dimexpr 0.215\sztu@ai@tW\relax}%
+    \setlength{\sztu@ai@tC}{\dimexpr 0.155\sztu@ai@tW\relax}%
+    \setlength{\sztu@ai@tD}{\dimexpr 0.160\sztu@ai@tW\relax}%
+    \setlength{\sztu@ai@tE}{\dimexpr 0.245\sztu@ai@tW\relax}%
+    \setlength{\sztu@ai@tF}{\dimexpr \sztu@ai@tW - \sztu@ai@tA - \sztu@ai@tB - \sztu@ai@tC - \sztu@ai@tD - \sztu@ai@tE\relax}%
+    %% 构造最终表格行（支持勾选“未使用”自动填“无”并补足 5 行，或多于 5 行自动跨页续表）
+    \def\sztu@ai@finalrows{}%
+    \ifsztu@ai@unused
+      \g@addto@macro\sztu@ai@finalrows{\sztu@ai@emitrow{1}{无}{无}{无}{无}{无}}%
+      \sztu@ai@tmpcnt=2\relax
+      \loop\ifnum\sztu@ai@tmpcnt<6\relax
+        \edef\sztu@ai@pidx{\the\sztu@ai@tmpcnt}%
+        \expandafter\g@addto@macro\expandafter\sztu@ai@finalrows\expandafter{%
+          \expandafter\sztu@ai@emitrow\expandafter{\sztu@ai@pidx}{}{}{}{}{}%
+        }%
+        \advance\sztu@ai@tmpcnt by 1\relax
+      \repeat
+    \else
+      \let\sztu@ai@finalrows\sztu@ai@rows
+      \sztu@ai@tmpcnt=\sztu@ai@cnt
+      \advance\sztu@ai@tmpcnt by 1\relax
+      \loop\ifnum\sztu@ai@tmpcnt<6\relax
+        \edef\sztu@ai@pidx{\the\sztu@ai@tmpcnt}%
+        \expandafter\g@addto@macro\expandafter\sztu@ai@finalrows\expandafter{%
+          \expandafter\sztu@ai@emitrow\expandafter{\sztu@ai@pidx}{}{}{}{}{}%
+        }%
+        \advance\sztu@ai@tmpcnt by 1\relax
+      \repeat
+    \fi
+    {\fontsize{9.5pt}{12.5pt}\selectfont\fangsong
+      \setlength{\LTpre}{0pt}%
+      \setlength{\LTpost}{0pt}%
+      \begin{longtable}{|Y{\sztu@ai@tA}|Y{\sztu@ai@tB}|Y{\sztu@ai@tC}|Y{\sztu@ai@tD}|Z{\sztu@ai@tE}|Y{\sztu@ai@tF}|}
+        \hline
+        {\bfseries\heiti 序号} & {\bfseries\heiti 工具名称及版本号} & {\bfseries\heiti 使用时间} &
+        {\bfseries\heiti 具体用途} & \multicolumn{1}{Y{\sztu@ai@tE}|}{\bfseries\heiti 生成内容或建议} & {\bfseries\heiti 本人处理方式} \\
+        \hline
+        \endfirsthead
+        \hline
+        {\bfseries\heiti 序号} & {\bfseries\heiti 工具名称及版本号} & {\bfseries\heiti 使用时间} &
+        {\bfseries\heiti 具体用途} & \multicolumn{1}{Y{\sztu@ai@tE}|}{\bfseries\heiti 生成内容或建议} & {\bfseries\heiti 本人处理方式} \\
+        \hline
+        \endhead
+        \sztu@ai@finalrows
+      \end{longtable}%
+    }%
+    \vspace{3.5pt}%
+    {\fontsize{9pt}{12.5pt}\selectfont\fangsong
+      注：一种工具填写一行，不足可另附续页；“本人处理方式”注明“未采用／参考后改写／核实后修改”等。\par}%
+    \vspace{3pt}%
+    {\fontsize{10.5pt}{14.5pt}\selectfont\fangsong
+      \ifsztu@ai@unused\SztuCheckbox{1}\else\SztuCheckbox{0}\fi\hspace{0.25em}%
+      本人{\bfseries 未使用}任何人工智能工具（勾选此项后，上表填“无”，第二部分仍须签署）\par}%
+    \vspace{7pt}%
+    %% 3) 二、承诺与责任
+    {\fontsize{11pt}{15pt}\selectfont\bfseries\heiti 二、承诺与责任\par}%
+    \vspace{3pt}%
+    {\fontsize{10.5pt}{14.6pt}\selectfont\fangsong
+      \setlength{\parindent}{2\ccwd}%
+      \setlength{\parskip}{1.5pt}%
+      1.~本声明所填内容真实、完整；凡使用人工智能工具的，均已事先征得指导教师同意。\par
+      2.~论文的核心论点和创新工作，以及原始数据、原创性或实验性结果图片、插图、信息等，均由本人独立完成，未借助人工智能工具生成或改动。\par
+      3.~本人已对人工智能工具的输出逐项核查、验证并作实质性修改，未将未经审查的生成内容直接作为成果提交；涉密科研数据、涉及个人信息或隐私的敏感数据、商业秘密及不应公开的内部材料，均未输入人工智能工具。\par
+      4.~人工智能工具处理前的原始材料（原始数据、文稿、代码、提示词及输出记录等）已予保留，愿意接受指导教师、评审专家及相关管理部门的检查与质询；本人对论文全部内容承担最终责任。\par
+      5.~上述声明真实、完整。如经查实存在隐瞒、虚假填报或违反学术规范的情形，本人自愿接受学校按学术不端行为相关规定作出的处理，并承担由此产生的一切后果。\par
+    }%
+    \vspace{8pt}%
+    %% 4) 学生手写签名与日期落款
+    \begin{flushright}
+      \fontsize{10.5pt}{16pt}\selectfont\fangsong
+      \renewcommand{\arraystretch}{1.35}%
+      \setlength{\tabcolsep}{0pt}%
+      \begin{tabular}{@{}r l@{}}
+        学生（签名）： & \SztuSigOrLine[11mm]{\ifblindreview\else\@studentsign\fi}{38mm} \\
+        日期： & \SztuDateOrUlineBlank{38mm}{\sztu@ai@resolved@date}
+      \end{tabular}
+    \end{flushright}
+    \vspace{6pt}%
+    %% 5) 底部分隔线与填写说明
+    \noindent\rule{\linewidth}{0.4pt}\par\vspace{3pt}%
+    {\fontsize{8.5pt}{12pt}\selectfont\fangsong
+      {\bfseries 填写说明：}1.~工具名称及版本号须具体到版本（如“DeepSeek-V3.2”），不得填写“AI”“某AI工具”；使用时间填至日期或起止日期；具体用途不得笼统填写“辅助写作”。2.~本声明须由学生本人手写签名，随毕业论文（设计）一并提交；内容与实际不符的，按学术不端有关规定处理。\par}%
+  \endgroup
+}
+
+%% ----------------------------------------------------------------------------
+%% 6. 插图自动防溢出包裹与长代码标识符智能软折行
 %% ----------------------------------------------------------------------------
 \providecommand{\sztu@maximgheight}{0.72\textheight}
 \let\sztu@orig@includegraphics\includegraphics

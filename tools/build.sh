@@ -2,7 +2,7 @@
 # ============================================================================
 # 深圳技术大学学位论文与毕业设计全流程模板编译脚本（macOS / Linux / Git Bash）
 # 用法（在仓库根目录执行）：
-#   bash tools/build.sh                # 依次编译 本科/01 至 13 全部文档
+#   bash tools/build.sh                # 依次编译 本科/01 至 14 全部文档
 #   bash tools/build.sh 05             # 仅编译匹配序号或名称的文档（如 01、05、开题、论文）
 #   bash tools/build.sh --clean        # 先清理中间文件，再编译全部文档
 #   bash tools/build.sh --clean 05     # 清理并仅重编译指定文档

@@ -2,13 +2,14 @@
 %% sztuform.cls — 深圳技术大学本科毕业论文（设计）全流程表格与文书统一样式类
 %% ----------------------------------------------------------------------------
 %% 覆盖文书：01 任务书、02 开题报告、03 指导过程记录表、04 中期检查表、
-%%           06 指导教师评审表、07 评阅人评审表、09 答辩记录表、10 成绩考核表、
-%%           11 答辩修改意见表、12 优秀毕业论文推荐表、13 档案袋封面。
+%%           06 人工智能工具使用声明、07 指导教师评审表、08 评阅人评审表、
+%%           10 答辩记录表、11 成绩考核表、12 答辩修改意见表、
+%%           13 优秀毕业论文推荐表、14 档案袋封面。
 %% 开源协议：MIT License (Copyright (c) 2021-2026 SZTU-ACM)
 %% ============================================================================
 
 \NeedsTeXFormat{LaTeX2e}[2020/10/01]
-\ProvidesClass{sztuform}[2026/12/02 2026.12.004 SZTU Graduation Forms Class]
+\ProvidesClass{sztuform}[2026/12/02 2026.12.005 SZTU Graduation Forms Class]
 
 \ProcessOptions\relax
 
@@ -163,18 +164,15 @@
 \captionsetup[lstlisting]{format=plain, labelsep=quad, font=sztu@formcap}
 
 %% ----------------------------------------------------------------------------
-%% 3. 通用表格列格式与零接缝可跨页单元格环境
+%% 3. 几何对称垂直居中表格列、底端锚定签名容器与可跨页单栏表框
 %% ----------------------------------------------------------------------------
-\newcommand{\sztu@rowstrut}{\rule[-2.8mm]{0pt}{9.2mm}}
-\newcommand{\sztu@tallstrut}{\rule[-3.4mm]{0pt}{10.8mm}}
+%% 精确匹配小四号汉字与西文数字字形中轴（+3.70pt）的对称支柱与上下等距内边距
+\newcommand{\sztu@cellstrut}{\rule[-2.2pt]{0pt}{11.8pt}}
+\newcommand{\sztu@mcell@begin}{\vspace*{6.0pt}\emergencystretch=1.5em\leavevmode\sztu@cellstrut\ignorespaces}
+\newcommand{\sztu@mcell@end}{\unskip\sztu@cellstrut\par\vspace*{6.0pt}}
 
-%% 居中标签列与自适应正文列（自带垂直内边距防止多行折行贴线）
-\newcolumntype{C}[1]{>{\centering\arraybackslash\emergencystretch=1.5em}m{#1}}
-\newcolumntype{L}[1]{>{\raggedright\arraybackslash\emergencystretch=1.5em}m{#1}}
-
-\newcommand{\sztu@cellpad}[1]{%
-  \vspace{2.2pt}#1\vspace{2.2pt}%
-}
+\newcolumntype{C}[1]{>{\sztu@mcell@begin\centering\arraybackslash}m{#1}<{\sztu@mcell@end}}
+\newcolumntype{L}[1]{>{\sztu@mcell@begin\raggedright\arraybackslash}m{#1}<{\sztu@mcell@end}}
 
 %% 紧接上一格的可跨页单栏表框（共享上方 0.4pt 水平线，跨页断行时自动闭合上下框线）
 \newtcolorbox{sztu@formcell}[1][]{
@@ -207,6 +205,28 @@
   before             = {\par\nointerlineskip},
   after              = {\par\nointerlineskip},
   #1
+}
+
+%% \sztu@bottombox{最小净高}{上部标题与评语}{底部签名与日期落款}
+%% 内容未超最小净高时将签名落款精确锚定在单元格底部；超长时自然伸展（可跨页）
+\newsavebox{\sztu@fill@sbox}
+\newcommand{\sztu@bottombox}[3]{%
+  \sbox{\sztu@fill@sbox}{%
+    \begin{minipage}{\linewidth}
+      \setlength{\parindent}{0pt}\setlength{\parskip}{0pt}%
+      #2\par\vspace{8pt}#3\par
+    \end{minipage}%
+  }%
+  \ifdim\dimexpr\ht\sztu@fill@sbox+\dp\sztu@fill@sbox\relax < #1\relax
+    \noindent\begin{minipage}[t][#1][s]{\linewidth}
+      \setlength{\parindent}{0pt}\setlength{\parskip}{0pt}%
+      #2\par
+      \vfill
+      #3\par
+    \end{minipage}\par
+  \else
+    #2\par\vspace{8pt}#3\par
+  \fi
 }
 
 %% 框内段落排版预设（首行缩进 2 字符，适度段距，防超宽断行）
@@ -286,7 +306,7 @@
 
 \newcommand{\RenderTaskBook}{%
   \pagestyle{empty}%
-  %% 第 1 页：任务书封面
+  %% 第 1 页：任务书封面（长题名自动多行等宽下划线折行，绝不横向压扁）
   \begingroup
     \setlength{\parindent}{0pt}%
     {\zihao{4}\songti 编号（学号）：\SztuUlineBox{42mm}{\zihao{4}\songti}{\SztuStudentID}\par}
@@ -298,29 +318,29 @@
       \vspace{4mm}
       {\zihao{4}\bfseries\heiti （~\ifdefempty{\@gradyear}{\hspace{2em}}{\@gradyear}~届）\par}
     \end{center}
-    \vspace{22mm}
+    \vspace{20mm}
     \begin{center}
-      \begin{tabular}[t]{@{}l@{}l@{}}
-        {\rule[-0.5em]{0pt}{2.0em}\zihao{3}\heiti 题目：} &
-        \SztuAutoTitleUline{132mm}{\zihao{3}\kaishu}{\titlecnSingleLine}
+      \begin{tabular}[t]{@{}l@{\hspace{0.25em}}l@{}}
+        {\rule[-0.52em]{0pt}{2.18em}\zihao{3}\heiti 题目：} &
+        \SztuAutoTitleUline{126mm}{\zihao{3}\songti}{\@titlecn}
       \end{tabular}
     \end{center}
     \vfill
     \begin{center}
       \renewcommand{\arraystretch}{2.2}%
-      \begin{tabular}{@{}l@{}c@{\hspace{1.4em}}l@{}c@{}}
+      \begin{tabular}{@{}l@{}c@{\hspace{1.0em}}l@{}c@{}}
         {\zihao{3}\heiti\makebox[4.2em][s]{学院}：} &
-          \SztuUlineBox{44mm}{\zihao{4}\songti}{\SztuDepartment} &
+          \SztuUlineBox{48mm}{\zihao{4}\songti}{\SztuDepartment} &
         {\zihao{3}\heiti\makebox[4.2em][s]{专业}：} &
-          \SztuUlineBox{44mm}{\zihao{4}\songti}{\SztuMajor} \\
+          \SztuUlineBox{48mm}{\zihao{4}\songti}{\SztuMajor} \\
         {\zihao{3}\heiti\makebox[4.2em][s]{班级}：} &
-          \SztuUlineBox{44mm}{\zihao{4}\songti}{\SztuClass} &
+          \SztuUlineBox{48mm}{\zihao{4}\songti}{\SztuClass} &
         {\zihao{3}\heiti\makebox[4.2em][s]{学号}：} &
-          \SztuUlineBox{44mm}{\zihao{4}\songti}{\SztuStudentID} \\
+          \SztuUlineBox{48mm}{\zihao{4}\songti}{\SztuStudentID} \\
         {\zihao{3}\heiti\makebox[4.2em][s]{学生姓名}：} &
-          \SztuUlineBox{44mm}{\zihao{4}\songti}{\SztuAuthor} &
+          \SztuUlineBox{48mm}{\zihao{4}\songti}{\SztuAuthor} &
         {\zihao{3}\heiti\makebox[4.2em][s]{指导教师}：} &
-          \SztuUlineBox{44mm}{\zihao{4}\songti}{\SztuSupervisor} \\
+          \SztuUlineBox{48mm}{\zihao{4}\songti}{\SztuSupervisorsCombined} \\
       \end{tabular}
     \end{center}
     \vspace{16mm}
@@ -345,29 +365,31 @@
   \endgroup
   \clearpage
 
-  %% 第 3 页起：任务书主体跨页表格
+  %% 第 3 页起：任务书主体跨页表格（题目名称同行左起宋体排版，超长自动悬挂折行）
   \pagestyle{sztu@formpage}%
   \setcounter{page}{1}%
-  \begin{sztu@formcell}[toprule=0.4pt, breakable=false]
-    {\zihao{-4}\bfseries\heiti 题目名称：}\par\vspace{3pt}
-    {\centering\zihao{4}\kaishu\emergencystretch=2em \titlecnSingleLine\par}
+  \begin{sztu@formcell}[toprule=0.4pt, breakable=false, top=7.5pt, bottom=7.5pt]
+    \noindent\begin{tabular}{@{}l@{\hspace{0.35em}}p{\dimexpr\linewidth-5.4em\relax}@{}}
+      {\zihao{-4}\heiti 题目名称：} &
+      {\zihao{-4}\songti\linespread{1.38}\selectfont\emergencystretch=2em \titlecnSingleLine}
+    \end{tabular}
   \end{sztu@formcell}
   \begin{sztu@formcell}[height from=62mm to 500cm]
-    {\zihao{-4}\bfseries\heiti 一、毕业论文（设计）基本内容与要求：}\par\vspace{4pt}
+    {\zihao{-4}\heiti 一、毕业论文（设计）基本内容与要求：}\par\vspace{4pt}
     {\sztu@boxprose \sztu@use@taskreq\par}
   \end{sztu@formcell}
   \begin{sztu@formcell}[height from=48mm to 500cm]
-    {\zihao{-4}\bfseries\heiti 二、进度安排：}\par\vspace{4pt}
+    {\zihao{-4}\heiti 二、进度安排：}\par\vspace{4pt}
     {\sztu@boxprose \sztu@use@tasksched\par}
   \end{sztu@formcell}
   \begin{sztu@formcell}[height from=54mm to 500cm]
-    {\zihao{-4}\bfseries\heiti 三、需收集的资料和指导性参考文献：}\par\vspace{4pt}
+    {\zihao{-4}\heiti 三、需收集的资料和指导性参考文献：}\par\vspace{4pt}
     {\zihao{5}\songti\linespread{1.38}\selectfont\emergencystretch=2em
      \setlength{\parindent}{0pt}\setlength{\parskip}{2.5pt}%
      \sztu@use@taskrefs\par}
   \end{sztu@formcell}
   \begin{sztu@formcell}[breakable=false]
-    {\zihao{-4}\bfseries\heiti 四、选题信息：}\par\vspace{4pt}
+    {\zihao{-4}\heiti 四、选题信息：}\par\vspace{4pt}
     {\zihao{-4}\songti\linespread{1.65}\selectfont
       选题性质：毕业设计~\IfSubStr{\sztu@task@type}{设计}{\SztuCheckbox{1}}{\SztuCheckbox{0}}\hspace{2em}%
                 毕业论文~\IfSubStr{\sztu@task@type}{论文}{\SztuCheckbox{1}}{\SztuCheckbox{0}}\par
@@ -385,16 +407,18 @@
       \hfill 指导教师签名：\SztuSigOrBlank{\@supervisorsign}{32mm}\hspace{8mm}\par
     }
   \end{sztu@formcell}
-  \begin{sztu@formcell}[breakable=false, height from=34mm to 120mm]
-    {\zihao{-4}\bfseries\heiti 学院领导意见：}\par\vspace{4pt}
-    {\sztu@boxprose \sztu@task@leaderop\par}
-    \vfill
-    \begin{flushright}
-      \zihao{-4}\songti
-      签名：\SztuSigOrBlank{\@leadersign}{32mm}\hspace{14mm}\par
-      \vspace{3pt}
-      \SztuDateOrBlank{\sztu@task@leaderdate}\hspace{8mm}
-    \end{flushright}
+  \begin{sztu@formcell}[breakable=false]
+    \sztu@bottombox{28mm}{%
+      {\zihao{-4}\heiti 学院领导意见：}\par\vspace{4pt}%
+      {\sztu@boxprose \sztu@task@leaderop\par}%
+    }{%
+      \begin{flushright}
+        \zihao{-4}\songti
+        签名：\SztuSigOrBlank{\@leadersign}{32mm}\hspace{14mm}\par
+        \vspace{3pt}
+        \SztuDateOrBlank{\sztu@task@leaderdate}\hspace{8mm}
+      \end{flushright}%
+    }%
   \end{sztu@formcell}
 }
 
@@ -435,7 +459,7 @@
   {\centering\zihao{-2}\bfseries\heiti\linespread{1.35}\selectfont
     深圳技术大学本科毕业论文（设计）\par 开题报告\par}
   \vspace{6pt}%
-  %% 6 列精确网格表头
+  %% 6 列精确几何垂直居中网格表头
   \setlength{\sztu@prop@sum}{\dimexpr\linewidth - 12\tabcolsep - 7\arrayrulewidth\relax}%
   \setlength{\sztu@prop@cA}{\dimexpr 0.15\sztu@prop@sum\relax}%
   \setlength{\sztu@prop@cB}{\dimexpr 0.17\sztu@prop@sum\relax}%
@@ -443,22 +467,25 @@
   \setlength{\sztu@prop@cD}{\dimexpr 0.21\sztu@prop@sum\relax}%
   \setlength{\sztu@prop@cE}{\dimexpr 0.09\sztu@prop@sum\relax}%
   \setlength{\sztu@prop@cF}{\dimexpr \sztu@prop@sum - \sztu@prop@cA - \sztu@prop@cB - \sztu@prop@cC - \sztu@prop@cD - \sztu@prop@cE\relax}%
-  \noindent
-  \begin{tabular}{|C{\sztu@prop@cA}|C{\sztu@prop@cB}|C{\sztu@prop@cC}|C{\sztu@prop@cD}|C{\sztu@prop@cE}|C{\sztu@prop@cF}|}
-    \hline
-    \sztu@rowstrut{\heiti\makebox[3.8em][s]{题目}} &
-    \multicolumn{5}{L{\dimexpr\sztu@prop@cB+\sztu@prop@cC+\sztu@prop@cD+\sztu@prop@cE+\sztu@prop@cF+8\tabcolsep+4\arrayrulewidth\relax}|}{\sztu@cellpad{\titlecnSingleLine}} \\
-    \hline
-    \sztu@rowstrut{\heiti 学生姓名} & \sztu@cellpad{\SztuAuthor} &
-    {\heiti 学号} & \sztu@cellpad{\SztuStudentID} &
-    {\heiti 专业} & \sztu@cellpad{\SztuMajor} \\
-    \hline
-    \sztu@rowstrut{\heiti\makebox[3.8em][s]{学院}} &
-    \multicolumn{2}{C{\dimexpr\sztu@prop@cB+\sztu@prop@cC+2\tabcolsep+\arrayrulewidth\relax}|}{\sztu@cellpad{\SztuDepartment}} &
-    {\heiti 指导教师} &
-    \multicolumn{2}{C{\dimexpr\sztu@prop@cE+\sztu@prop@cF+2\tabcolsep+\arrayrulewidth\relax}|}{\sztu@cellpad{\SztuSupervisor}} \\
-    \hline
-  \end{tabular}\par\nointerlineskip
+  \begingroup
+    \renewcommand{\arraystretch}{0}%
+    \noindent
+    \begin{tabular}{|C{\sztu@prop@cA}|C{\sztu@prop@cB}|C{\sztu@prop@cC}|C{\sztu@prop@cD}|C{\sztu@prop@cE}|C{\sztu@prop@cF}|}
+      \hline
+      {\heiti\makebox[3.8em][s]{题目}} &
+      \multicolumn{5}{L{\dimexpr\sztu@prop@cB+\sztu@prop@cC+\sztu@prop@cD+\sztu@prop@cE+\sztu@prop@cF+8\tabcolsep+4\arrayrulewidth\relax}|}{\titlecnSingleLine} \\
+      \hline
+      {\heiti 学生姓名} & \SztuAuthor &
+      {\heiti 学号} & \SztuStudentID &
+      {\heiti 专业} & \SztuMajor \\
+      \hline
+      {\heiti\makebox[3.8em][s]{学院}} &
+      \multicolumn{2}{C{\dimexpr\sztu@prop@cB+\sztu@prop@cC+2\tabcolsep+\arrayrulewidth\relax}|}{\SztuDepartment} &
+      {\heiti 指导教师} &
+      \multicolumn{2}{C{\dimexpr\sztu@prop@cE+\sztu@prop@cF+2\tabcolsep+\arrayrulewidth\relax}|}{\SztuSupervisorsCombined} \\
+      \hline
+    \end{tabular}\par
+  \endgroup\nointerlineskip
 
   \begin{sztu@formcell}[height from=48mm to 500cm]
     {\zihao{-4}\bfseries\heiti 本选题的意义及国内外发展状况：}\par\vspace{4pt}
@@ -478,33 +505,39 @@
      \setlength{\parindent}{0pt}\setlength{\parskip}{2.5pt}%
      \sztu@use@proprefs\par}
   \end{sztu@formcell}
-  \begin{sztu@formcell}[breakable=false, height from=20mm to 60mm]
-    {\zihao{-4}\songti 学生签名：\SztuSigOrBlank{\@studentsign}{36mm}}\par
-    \vfill
-    \begin{flushright}
-      \zihao{-4}\songti \SztuDateOrBlank{\sztu@prop@studate}\hspace{6mm}
-    \end{flushright}
+  \begin{sztu@formcell}[breakable=false]
+    \sztu@bottombox{16mm}{%
+      {\zihao{-4}\songti 学生签名：\SztuSigOrBlank{\@studentsign}{36mm}}%
+    }{%
+      \begin{flushright}
+        \zihao{-4}\songti \SztuDateOrBlank{\sztu@prop@studate}\hspace{6mm}
+      \end{flushright}%
+    }%
   \end{sztu@formcell}
-  \begin{sztu@formcell}[breakable=false, height from=58mm to 160mm]
-    {\zihao{-4}\bfseries\heiti 指导教师意见：}\par\vspace{3pt}
-    {\sztu@boxprose \sztu@prop@advop\par}
-    \vspace{8pt}
-    \begin{flushright}
-      \zihao{-4}\songti
-      签名：\SztuSigOrBlank{\@supervisorsign}{32mm}\hspace{14mm}\par
-      \vspace{2pt}
-      \SztuDateOrBlank{\sztu@prop@advdate}\hspace{6mm}
-    \end{flushright}
-    \vspace{6pt}
-    {\zihao{-4}\bfseries\heiti 学院领导意见：}\par\vspace{3pt}
-    {\sztu@boxprose \sztu@prop@leadop\par}
-    \vfill
-    \begin{flushright}
-      \zihao{-4}\songti
-      签名：\SztuSigOrBlank{\@leadersign}{32mm}\hspace{14mm}\par
-      \vspace{2pt}
-      \SztuDateOrBlank{\sztu@prop@leaddate}\hspace{6mm}
-    \end{flushright}
+  \begin{sztu@formcell}[breakable=false]
+    \sztu@bottombox{27mm}{%
+      {\zihao{-4}\bfseries\heiti 指导教师意见：}\par\vspace{3pt}%
+      {\sztu@boxprose \sztu@prop@advop\par}%
+    }{%
+      \begin{flushright}
+        \zihao{-4}\songti
+        签名：\SztuSigOrBlank{\@supervisorsign}{32mm}\hspace{14mm}\par
+        \vspace{2pt}
+        \SztuDateOrBlank{\sztu@prop@advdate}\hspace{6mm}
+      \end{flushright}%
+    }%
+    \vspace{6pt}%
+    \sztu@bottombox{27mm}{%
+      {\zihao{-4}\bfseries\heiti 学院领导意见：}\par\vspace{3pt}%
+      {\sztu@boxprose \sztu@prop@leadop\par}%
+    }{%
+      \begin{flushright}
+        \zihao{-4}\songti
+        签名：\SztuSigOrBlank{\@leadersign}{32mm}\hspace{14mm}\par
+        \vspace{2pt}
+        \SztuDateOrBlank{\sztu@prop@leaddate}\hspace{6mm}
+      \end{flushright}%
+    }%
   \end{sztu@formcell}
 }
 
@@ -523,9 +556,10 @@
 \newlength{\sztu@guid@sum}
 \newlength{\sztu@guid@cA}\newlength{\sztu@guid@cB}\newlength{\sztu@guid@cC}
 
+%% 对称保底行高容器（确保空白行手写空间充足且日期与多行记录均精确垂直居中）
 \newcommand{\sztu@guid@emit}[3]{%
-  \rule[-6.5mm]{0pt}{16.5mm}#1 &
-  \sztu@cellpad{#2} &
+  \multicolumn{1}{|c|}{\parbox[c][16.0mm][c]{\sztu@guid@cA}{\centering #1}} &
+  #2 &
   \SztuSigOrBlank[10mm]{#3}{0pt} \\
   \hline
 }
@@ -540,10 +574,10 @@
   {\centering\zihao{-2}\bfseries\heiti\linespread{1.35}\selectfont
     深圳技术大学本科毕业论文（设计）\par \sztu@guid@title\par}
   \vspace{8pt}%
-  {\zihao{-4}\heiti\linespread{1.6}\selectfont
-    \noindent\begin{tabular}{@{}l@{}p{\dimexpr\linewidth-4.6em\relax}@{}}
-      \makebox[4.2em][s]{题目}： & {\songti\emergencystretch=2em \titlecnSingleLine} \\
-      \makebox[4.2em][s]{学生姓名}： & {\songti \SztuAuthor}
+  {\zihao{-4}\heiti\linespread{1.65}\selectfont
+    \noindent\begin{tabular}{@{}l@{\hspace{0.55em}}p{\dimexpr\linewidth-5.6em\relax}@{}}
+      \makebox[4.0em][s]{题目}： & {\songti\emergencystretch=2em \titlecnSingleLine} \\
+      \makebox[4.0em][s]{学生姓名}： & {\songti \SztuAuthor}
     \end{tabular}\par}
   \vspace{6pt}%
 
@@ -559,21 +593,22 @@
 
   \begingroup
     \zihao{5}\songti
+    \renewcommand{\arraystretch}{0}%
     \setlength{\LTpre}{0pt}%
     \setlength{\LTpost}{0pt}%
     \begin{longtable}{|C{\sztu@guid@cA}|L{\sztu@guid@cB}|C{\sztu@guid@cC}|}
       \hline
-      \multicolumn{3}{|c|}{\rule[-3.2mm]{0pt}{10.5mm}\zihao{4}\heiti 指导教师对学生论文（设计）指导过程记录} \\
+      \multicolumn{3}{|C{\dimexpr\linewidth-2\tabcolsep-2\arrayrulewidth\relax}|}{\zihao{4}\heiti 指导教师对学生论文（设计）指导过程记录} \\
       \hline
-      \rule[-3.0mm]{0pt}{9.8mm}{\heiti 时间} &
+      {\heiti 时间} &
       \multicolumn{1}{C{\sztu@guid@cB}|}{\heiti 讨论内容（包括存在的问题和改进措施）} &
       {\heiti 指导教师签名} \\
       \hline
       \endfirsthead
       \hline
-      \multicolumn{3}{|c|}{\rule[-3.2mm]{0pt}{10.5mm}\zihao{4}\heiti 指导教师对学生论文（设计）指导过程记录（续）} \\
+      \multicolumn{3}{|C{\dimexpr\linewidth-2\tabcolsep-2\arrayrulewidth\relax}|}{\zihao{4}\heiti 指导教师对学生论文（设计）指导过程记录（续）} \\
       \hline
-      \rule[-3.0mm]{0pt}{9.8mm}{\heiti 时间} &
+      {\heiti 时间} &
       \multicolumn{1}{C{\sztu@guid@cB}|}{\heiti 讨论内容（包括存在的问题和改进措施）} &
       {\heiti 指导教师签名} \\
       \hline
@@ -637,19 +672,22 @@
   \setlength{\sztu@mid@cC}{\dimexpr 0.20\sztu@mid@sum\relax}%
   \setlength{\sztu@mid@cD}{\dimexpr \sztu@mid@sum - \sztu@mid@cA - \sztu@mid@cB - \sztu@mid@cC\relax}%
 
-  \noindent
-  \begin{tabular}{|C{\sztu@mid@cA}|C{\sztu@mid@cB}|C{\sztu@mid@cC}|C{\sztu@mid@cD}|}
-    \hline
-    \sztu@rowstrut 学生姓名 & \sztu@cellpad{\SztuAuthor} & 学院 & \sztu@cellpad{\SztuDepartment} \\
-    \hline
-    \sztu@rowstrut 专业 & \sztu@cellpad{\SztuMajor} & 班级 & \sztu@cellpad{\SztuClass} \\
-    \hline
-    \sztu@rowstrut 指导教师 & \sztu@cellpad{\SztuSupervisor} & 中期检查时间 & \sztu@cellpad{\SztuMidtermDate} \\
-    \hline
-    \sztu@rowstrut 论文题目 &
-    \multicolumn{3}{L{\dimexpr\sztu@mid@cB+\sztu@mid@cC+\sztu@mid@cD+4\tabcolsep+2\arrayrulewidth\relax}|}{\sztu@cellpad{\titlecnSingleLine}} \\
-    \hline
-  \end{tabular}\par\nointerlineskip
+  \begingroup
+    \renewcommand{\arraystretch}{0}%
+    \noindent
+    \begin{tabular}{|C{\sztu@mid@cA}|C{\sztu@mid@cB}|C{\sztu@mid@cC}|C{\sztu@mid@cD}|}
+      \hline
+      {\heiti 学生姓名} & \SztuAuthor & {\heiti 学院} & \SztuDepartment \\
+      \hline
+      {\heiti 专业} & \SztuMajor & {\heiti 班级} & \SztuClass \\
+      \hline
+      {\heiti 指导教师} & \SztuSupervisorsCombined & {\heiti 中期检查时间} & \SztuMidtermDate \\
+      \hline
+      {\heiti 论文题目} &
+      \multicolumn{3}{L{\dimexpr\sztu@mid@cB+\sztu@mid@cC+\sztu@mid@cD+4\tabcolsep+2\arrayrulewidth\relax}|}{\titlecnSingleLine} \\
+      \hline
+    \end{tabular}\par
+  \endgroup\nointerlineskip
 
   \begin{sztu@formcell}[height from=64mm to 500cm]
     {\zihao{-4}\bfseries\songti 毕业论文（设计）的目录和主要研究内容：}\par\vspace{4pt}
@@ -698,32 +736,51 @@
     （1）能~\sztu@chk@eq{\sztu@mid@rF}{1}；\hspace{2.6em}%
     （2）否~\sztu@chk@eq{\sztu@mid@rF}{2}
   \end{sztu@formcell}
-  \begin{sztu@formcell}[breakable=false, height from=42mm to 140mm]
-    {\zihao{-4}\songti 存在的问题及后期指导工作意见：}\par\vspace{4pt}
-    {\sztu@boxprose \sztu@mid@advop\par}
-    \vfill
-    \begin{flushright}
-      \zihao{-4}\songti
-      指导教师签名：\SztuSigOrBlank{\@supervisorsign}{32mm}\hspace{12mm}\par
-      \vspace{2pt}
-      \SztuDateOrBlank{\sztu@mid@advdate}\hspace{6mm}
-    \end{flushright}
+  \begin{sztu@formcell}[breakable=false]
+    \sztu@bottombox{36mm}{%
+      {\zihao{-4}\songti 存在的问题及后期指导工作意见：}\par\vspace{4pt}%
+      {\sztu@boxprose \sztu@mid@advop\par}%
+    }{%
+      \begin{flushright}
+        \zihao{-4}\songti
+        指导教师签名：\SztuSigOrBlank{\@supervisorsign}{32mm}\hspace{12mm}\par
+        \vspace{2pt}
+        \SztuDateOrBlank{\sztu@mid@advdate}\hspace{6mm}
+      \end{flushright}%
+    }%
   \end{sztu@formcell}
-  \begin{sztu@formcell}[breakable=false, height from=34mm to 110mm]
-    {\zihao{-4}\songti 审查小组检查意见：}\par\vspace{4pt}
-    {\sztu@boxprose \sztu@mid@grpop\par}
-    \vfill
-    \begin{flushright}
-      \zihao{-4}\songti
-      审查小组负责人签名：\SztuSigOrBlank{\@leadersign}{32mm}\hspace{12mm}\par
-      \vspace{2pt}
-      \SztuDateOrBlank{\sztu@mid@grpdate}\hspace{6mm}
-    \end{flushright}
+  \begin{sztu@formcell}[breakable=false]
+    \sztu@bottombox{28mm}{%
+      {\zihao{-4}\songti 审查小组检查意见：}\par\vspace{4pt}%
+      {\sztu@boxprose \sztu@mid@grpop\par}%
+    }{%
+      \begin{flushright}
+        \zihao{-4}\songti
+        审查小组负责人签名：\SztuSigOrBlank{\@leadersign}{32mm}\hspace{12mm}\par
+        \vspace{2pt}
+        \SztuDateOrBlank{\sztu@mid@grpdate}\hspace{6mm}
+      \end{flushright}%
+    }%
   \end{sztu@formcell}
 }
 
 %% ============================================================================
-%% 文书 06：指导教师评审表
+%% 文书 06：人工智能工具使用声明（独立归档表，与 05-毕业论文共享同一套登记数据）
+%% ============================================================================
+\newcommand{\RenderAIStatement}{%
+  \pagestyle{empty}%
+  \begingroup
+    \linespread{1.0}\selectfont
+    \vspace*{-3mm}%
+    {\centering\fontsize{19pt}{25pt}\selectfont\bfseries\xiaobiaosong
+      深圳技术大学本科毕业论文（设计）\par 人工智能工具使用声明\par}%
+    \vspace{7pt}%
+    \SztuRenderAIStatementBody
+  \endgroup
+}
+
+%% ============================================================================
+%% 文书 07：指导教师评审表
 %% ============================================================================
 \newcommand{\sztu@adv@comment}{}
 \newcommand{\sztu@adv@division}{}
@@ -751,26 +808,31 @@
   \vspace{8pt}%
   \sztu@topmeta@two{学院}{\SztuDepartment}{专业}{\SztuMajor}%
   \sztu@init@twocol
-  \noindent
-  \begin{tabular}{|L{\sztu@two@cA}|L{\sztu@two@cB}|}
-    \hline
-    \multicolumn{2}{|L{\dimexpr\sztu@two@cA+\sztu@two@cB+2\tabcolsep+\arrayrulewidth\relax}|}{\sztu@tallstrut\sztu@cellpad{{\heiti 论文（设计）题目：}\titlecnSingleLine}} \\
-    \hline
-    \sztu@tallstrut\sztu@cellpad{{\heiti 姓名：}\SztuAuthor} & \sztu@cellpad{{\heiti 学号：}\SztuStudentID} \\
-    \hline
-    \sztu@tallstrut\sztu@cellpad{{\heiti 指导教师姓名：}\SztuSupervisor} & \sztu@cellpad{{\heiti 职称：}\SztuSupervisorTitle} \\
-    \hline
-  \end{tabular}\par\nointerlineskip
+  \begingroup
+    \renewcommand{\arraystretch}{0}%
+    \noindent
+    \begin{tabular}{|L{\sztu@two@cA}|L{\sztu@two@cB}|}
+      \hline
+      \multicolumn{2}{|L{\dimexpr\sztu@two@cA+\sztu@two@cB+2\tabcolsep+\arrayrulewidth\relax}|}{{\heiti 论文（设计）题目：}\hspace{0.25em}\titlecnSingleLine} \\
+      \hline
+      {\heiti 姓名：}\hspace{0.25em}\SztuAuthor & {\heiti 学号：}\hspace{0.25em}\SztuStudentID \\
+      \hline
+      {\heiti 指导教师姓名：}\hspace{0.25em}\SztuSupervisorsCombined & {\heiti 职称：}\hspace{0.25em}\SztuSupervisorTitle \\
+      \hline
+    \end{tabular}\par
+  \endgroup\nointerlineskip
 
-  \begin{sztu@formcell}[breakable=false, height from=98mm to 165mm]
-    {\zihao{-4}\heiti 指导教师评语}{\zihao{5}\songti （从选题价值和难度、工作量、工作态度、材料翔实性与论证严密性、创新性、撰写水平与规范性等方面进行评述）：}\par\vspace{5pt}
-    {\sztu@boxprose \sztu@adv@comment\par}
-    \vfill
-    \noindent\hbox to \linewidth{%
-      \hspace*{28mm}{\zihao{-4}\heiti 指导教师签名：}\SztuSigOrBlank{\@supervisorsign}{32mm}%
-      \hfill
-      {\zihao{-4}\songti \SztuDateOrBlank{\sztu@adv@signdate}}\hspace{4mm}%
-    }
+  \begin{sztu@formcell}[breakable=false]
+    \sztu@bottombox{104mm}{%
+      {\zihao{-4}\heiti 指导教师评语}{\zihao{5}\songti （从选题价值和难度、工作量、工作态度、材料翔实性与论证严密性、创新性、撰写水平与规范性等方面进行评述）：}\par\vspace{5pt}%
+      {\sztu@boxprose \sztu@adv@comment\par}%
+    }{%
+      \noindent\hbox to \linewidth{%
+        \hspace*{28mm}{\zihao{-4}\heiti 指导教师签名：}\SztuSigOrBlank{\@supervisorsign}{32mm}%
+        \hfill
+        {\zihao{-4}\songti \SztuDateOrBlank{\sztu@adv@signdate}}\hspace{4mm}%
+      }%
+    }%
   \end{sztu@formcell}
   \begin{sztu@formcell}[breakable=false, height from=28mm to 60mm]
     {\zihao{-4}\heiti 毕业论文（设计）的分工情况：}{\zihao{5}\songti （合作一个论文（设计）题目时填写）}\par\vspace{4pt}
@@ -782,7 +844,7 @@
 }
 
 %% ============================================================================
-%% 文书 07：评阅人评审表
+%% 文书 08：评阅人评审表
 %% ============================================================================
 \newcommand{\sztu@rev@comment}{}
 \newcommand{\sztu@rev@score}{}
@@ -799,27 +861,31 @@
   \vspace{8pt}%
   \sztu@topmeta@two{学院}{\SztuDepartment}{专业}{\SztuMajor}%
   \sztu@init@twocol
-  \noindent
-  \begin{tabular}{|L{\sztu@two@cA}|L{\sztu@two@cB}|}
-    \hline
-    \multicolumn{2}{|L{\dimexpr\sztu@two@cA+\sztu@two@cB+2\tabcolsep+\arrayrulewidth\relax}|}{\sztu@tallstrut\sztu@cellpad{{\heiti 论文（设计）题目：}\titlecnSingleLine}} \\
-    \hline
-    \sztu@tallstrut\sztu@cellpad{{\heiti 姓名：}\SztuAuthor} & \sztu@cellpad{{\heiti 学号：}\SztuStudentID} \\
-    \hline
-    \sztu@tallstrut\sztu@cellpad{{\heiti 评阅教师姓名：}\SztuReviewer} & \sztu@cellpad{{\heiti 职称：}\SztuReviewerTitle} \\
-    \hline
-  \end{tabular}\par\nointerlineskip
+  \begingroup
+    \renewcommand{\arraystretch}{0}%
+    \noindent
+    \begin{tabular}{|L{\sztu@two@cA}|L{\sztu@two@cB}|}
+      \hline
+      \multicolumn{2}{|L{\dimexpr\sztu@two@cA+\sztu@two@cB+2\tabcolsep+\arrayrulewidth\relax}|}{{\heiti 论文（设计）题目：}\hspace{0.25em}\titlecnSingleLine} \\
+      \hline
+      {\heiti 姓名：}\hspace{0.25em}\SztuAuthor & {\heiti 学号：}\hspace{0.25em}\SztuStudentID \\
+      \hline
+      {\heiti 评阅教师姓名：}\hspace{0.25em}\SztuReviewer & {\heiti 职称：}\hspace{0.25em}\SztuReviewerTitle \\
+      \hline
+    \end{tabular}\par
+  \endgroup\nointerlineskip
 
-  \begin{sztu@formcell}[breakable=false, height from=130mm to 180mm]
-    {\zihao{-4}\heiti 评阅教师评语}{\zihao{5}\songti （从选题价值和难度、工作量、材料翔实性与论证严密性、创新性、撰写的水平与规范性等方面进行评述）：}\par\vspace{5pt}
-    {\sztu@boxprose \sztu@rev@comment\par}
-    \vfill
-    \noindent\hbox to \linewidth{%
-      \hspace*{34mm}{\zihao{-4}\heiti 签名：}\SztuSigOrBlank{\@reviewersign}{32mm}%
-      \hfill
-      {\zihao{-4}\songti \SztuDateOrBlank{\sztu@rev@signdate}}\hspace{4mm}%
-    }\par
-    \vspace{12mm}
+  \begin{sztu@formcell}[breakable=false]
+    \sztu@bottombox{136mm}{%
+      {\zihao{-4}\heiti 评阅教师评语}{\zihao{5}\songti （从选题价值和难度、工作量、材料翔实性与论证严密性、创新性、撰写的水平与规范性等方面进行评述）：}\par\vspace{5pt}%
+      {\sztu@boxprose \sztu@rev@comment\par}%
+    }{%
+      \noindent\hbox to \linewidth{%
+        \hspace*{34mm}{\zihao{-4}\heiti 签名：}\SztuSigOrBlank{\@reviewersign}{32mm}%
+        \hfill
+        {\zihao{-4}\songti \SztuDateOrBlank{\sztu@rev@signdate}}\hspace{4mm}%
+      }%
+    }%
   \end{sztu@formcell}
   \begin{sztu@formcell}[breakable=false, top=6pt, bottom=6pt]
     {\zihao{-4}\heiti 建议成绩：}\hspace{0.5em}{\zihao{4}\songti \sztu@rev@score}
@@ -827,7 +893,7 @@
 }
 
 %% ============================================================================
-%% 文书 09 & 11 公共 7 列表头（答辩记录表 / 答辩修改意见表）
+%% 文书 10 & 12 公共 7 列表头（答辩记录表 / 答辩修改意见表）
 %% ============================================================================
 \newlength{\sztu@def@sum}
 \newlength{\sztu@def@cA}\newlength{\sztu@def@cB}\newlength{\sztu@def@cC}
@@ -847,23 +913,26 @@
   \setlength{\sztu@def@cE}{\dimexpr 0.11\sztu@def@sum\relax}%
   \setlength{\sztu@def@cF}{\dimexpr 0.09\sztu@def@sum\relax}%
   \setlength{\sztu@def@cG}{\dimexpr \sztu@def@sum - \sztu@def@cA - \sztu@def@cB - \sztu@def@cC - \sztu@def@cD - \sztu@def@cE - \sztu@def@cF\relax}%
-  \noindent
-  \begin{tabular}{|C{\sztu@def@cA}|C{\sztu@def@cB}|C{\sztu@def@cC}|C{\sztu@def@cD}|C{\sztu@def@cE}|C{\sztu@def@cF}|C{\sztu@def@cG}|}
-    \hline
-    \sztu@tallstrut{\heiti 题\quad 目} &
-    \multicolumn{2}{L{\dimexpr\sztu@def@cB+\sztu@def@cC+2\tabcolsep+\arrayrulewidth\relax}|}{\sztu@cellpad{\titlecnSingleLine}} &
-    {\heiti 指导教师} & \sztu@cellpad{\SztuSupervisor} &
-    {\heiti 职称} & \sztu@cellpad{\SztuSupervisorTitle} \\
-    \hline
-    \sztu@tallstrut{\heiti 学生姓名} & \sztu@cellpad{\SztuAuthor} &
-    {\heiti 专业} & \sztu@cellpad{\SztuMajor} &
-    {\heiti 学号} &
-    \multicolumn{2}{C{\dimexpr\sztu@def@cF+\sztu@def@cG+2\tabcolsep+\arrayrulewidth\relax}|}{\sztu@cellpad{\SztuStudentID}} \\
-    \hline
-  \end{tabular}\par\nointerlineskip
+  \begingroup
+    \renewcommand{\arraystretch}{0}%
+    \noindent
+    \begin{tabular}{|C{\sztu@def@cA}|C{\sztu@def@cB}|C{\sztu@def@cC}|C{\sztu@def@cD}|C{\sztu@def@cE}|C{\sztu@def@cF}|C{\sztu@def@cG}|}
+      \hline
+      {\heiti 题\quad 目} &
+      \multicolumn{2}{L{\dimexpr\sztu@def@cB+\sztu@def@cC+2\tabcolsep+\arrayrulewidth\relax}|}{\titlecnSingleLine} &
+      {\heiti 指导教师} & \SztuSupervisorsCombined &
+      {\heiti 职称} & \SztuSupervisorTitle \\
+      \hline
+      {\heiti 学生姓名} & \SztuAuthor &
+      {\heiti 专业} & \SztuMajor &
+      {\heiti 学号} &
+      \multicolumn{2}{C{\dimexpr\sztu@def@cF+\sztu@def@cG+2\tabcolsep+\arrayrulewidth\relax}|}{\SztuStudentID} \\
+      \hline
+    \end{tabular}\par
+  \endgroup\nointerlineskip
 }
 
-%% 文书 09：答辩记录表
+%% 文书 10：答辩记录表
 \newcount\sztu@qa@cnt
 \newcommand{\sztu@qa@list}{}
 \newcommand{\sztu@def@freetext}{}
@@ -895,14 +964,16 @@
     深圳技术大学本科毕业论文（设计）\par 答辩记录表\par}
   \vspace{8pt}%
   \sztu@render@defense@header
-  \begin{sztu@formcell}[height from=158mm to 500cm]
-    {\zihao{5}\songti 答辩小组（学院答辩委员会）对学生毕业设计（论文）的陈述提出的问题及学生的回答情况：}\par\vspace{5pt}
-    {\zihao{-4}\songti\linespread{1.38}\selectfont\emergencystretch=2em
-      \sztu@qa@list
-      \sztu@def@freetext\par}
-    \vfill
-    {\zihao{5}\songti 答辩小组（学院答辩委员会）成员名单：\sztu@def@members}\par
-    \vspace{10mm}
+  \begin{sztu@formcell}
+    \sztu@bottombox{154mm}{%
+      {\zihao{5}\songti 答辩小组（学院答辩委员会）对学生毕业设计（论文）的陈述提出的问题及学生的回答情况：}\par\vspace{5pt}%
+      {\zihao{-4}\songti\linespread{1.38}\selectfont\emergencystretch=2em
+        \sztu@qa@list
+        \sztu@def@freetext\par}%
+    }{%
+      {\zihao{5}\songti 答辩小组（学院答辩委员会）成员名单：\sztu@def@members}\par
+      \vspace{12mm}%
+    }%
   \end{sztu@formcell}
   \vspace{6pt}%
   \noindent\hbox to \linewidth{%
@@ -916,7 +987,7 @@
 }
 
 %% ============================================================================
-%% 文书 10：成绩考核表
+%% 文书 11：成绩考核表
 %% ============================================================================
 \newcommand{\sztu@score@members}{}
 \newcommand{\sztu@score@comment}{}
@@ -935,28 +1006,33 @@
   \vspace{8pt}%
   \sztu@topmeta@two{学院}{\SztuDepartment}{专业}{\SztuMajor}%
   \sztu@init@twocol
-  \noindent
-  \begin{tabular}{|L{\sztu@two@cA}|L{\sztu@two@cB}|}
-    \hline
-    \multicolumn{2}{|L{\dimexpr\sztu@two@cA+\sztu@two@cB+2\tabcolsep+\arrayrulewidth\relax}|}{\sztu@tallstrut\sztu@cellpad{{\heiti 论文（设计）题目：}\titlecnSingleLine}} \\
-    \hline
-    \sztu@tallstrut\sztu@cellpad{{\heiti 姓名：}\SztuAuthor} & \sztu@cellpad{{\heiti 学号：}\SztuStudentID} \\
-    \hline
-  \end{tabular}\par\nointerlineskip
+  \begingroup
+    \renewcommand{\arraystretch}{0}%
+    \noindent
+    \begin{tabular}{|L{\sztu@two@cA}|L{\sztu@two@cB}|}
+      \hline
+      \multicolumn{2}{|L{\dimexpr\sztu@two@cA+\sztu@two@cB+2\tabcolsep+\arrayrulewidth\relax}|}{{\heiti 论文（设计）题目：}\hspace{0.25em}\titlecnSingleLine} \\
+      \hline
+      {\heiti 姓名：}\hspace{0.25em}\SztuAuthor & {\heiti 学号：}\hspace{0.25em}\SztuStudentID \\
+      \hline
+    \end{tabular}\par
+  \endgroup\nointerlineskip
 
   \begin{sztu@formcell}[breakable=false, height from=26mm to 45mm]
     {\zihao{-4}\heiti 答辩小组成员签名：}\par\vspace{4pt}
     {\zihao{-4}\songti \sztu@score@members\par}
   \end{sztu@formcell}
-  \begin{sztu@formcell}[breakable=false, height from=108mm to 160mm]
-    {\zihao{-4}\heiti 答辩小组意见：}{\zihao{5}\songti （从选题价值和难度、工作量、工作态度、论文的创新性、论证的严密性和论文撰写规范性、答辩中表现等方面给予评价）}\par\vspace{5pt}
-    {\sztu@boxprose \sztu@score@comment\par}
-    \vfill
-    \noindent\hbox to \linewidth{%
-      \hspace*{30mm}{\zihao{-4}\heiti 组长签名：}\SztuSigOrBlank{\@leadersign}{32mm}%
-      \hfill
-      {\zihao{-4}\songti \SztuDateOrBlank{\sztu@score@signdate}}\hspace{4mm}%
-    }
+  \begin{sztu@formcell}[breakable=false]
+    \sztu@bottombox{108mm}{%
+      {\zihao{-4}\heiti 答辩小组意见：}{\zihao{5}\songti （从选题价值和难度、工作量、工作态度、论文的创新性、论证的严密性和论文撰写规范性、答辩中表现等方面给予评价）}\par\vspace{5pt}%
+      {\sztu@boxprose \sztu@score@comment\par}%
+    }{%
+      \noindent\hbox to \linewidth{%
+        \hspace*{30mm}{\zihao{-4}\heiti 组长签名：}\SztuSigOrBlank{\@leadersign}{32mm}%
+        \hfill
+        {\zihao{-4}\songti \SztuDateOrBlank{\sztu@score@signdate}}\hspace{4mm}%
+      }%
+    }%
   \end{sztu@formcell}
   \begin{sztu@formcell}[breakable=false, top=6pt, bottom=6pt]
     {\zihao{-4}\heiti 毕业论文（设计）成绩}{\zihao{5}\heiti （如有小数点，请四舍五入保留整数）：}\hspace{0.5em}{\zihao{4}\bfseries\songti \sztu@score@final}
@@ -964,7 +1040,7 @@
 }
 
 %% ============================================================================
-%% 文书 11：答辩修改意见表
+%% 文书 12：答辩修改意见表
 %% ============================================================================
 \newcommand{\sztu@revform@opinion}{}
 \newcommand{\sztu@revform@members}{}
@@ -982,12 +1058,14 @@
     深圳技术大学本科毕业论文（设计）答辩意见表\par}
   \vspace{10pt}%
   \sztu@render@defense@header
-  \begin{sztu@formcell}[height from=164mm to 500cm]
-    {\zihao{-4}\heiti 答辩小组（学院答辩委员会）对学生毕业设计（论文）提出的修改意见：}\par\vspace{6pt}
-    {\sztu@boxprose \sztu@revform@opinion\par}
-    \vfill
-    {\zihao{-4}\songti 答辩小组（学院答辩委员会）成员名单：\sztu@revform@members}\par
-    \vspace{12mm}
+  \begin{sztu@formcell}
+    \sztu@bottombox{158mm}{%
+      {\zihao{-4}\heiti 答辩小组（学院答辩委员会）对学生毕业设计（论文）提出的修改意见：}\par\vspace{6pt}%
+      {\sztu@boxprose \sztu@revform@opinion\par}%
+    }{%
+      {\zihao{-4}\songti 答辩小组（学院答辩委员会）成员名单：\sztu@revform@members}\par
+      \vspace{12mm}%
+    }%
   \end{sztu@formcell}
   \vspace{6pt}%
   \noindent\hbox to \linewidth{%
@@ -999,7 +1077,7 @@
 }
 
 %% ============================================================================
-%% 文书 12：优秀本科毕业论文（设计）推荐表
+%% 文书 13：优秀本科毕业论文（设计）推荐表
 %% ============================================================================
 \def\sztu@exc@total{}
 \newcommand{\sztu@exc@highlights}{}
@@ -1026,31 +1104,34 @@
 
 \newsavebox{\sztu@exc@box}
 \newcommand{\sztu@exc@splitrow}[3]{%
-  \noindent
-  \begin{tabular}{|C{\sztu@exc@leftW}|L{\sztu@exc@rightW}|}
-    #1 &
-    \sbox{\sztu@exc@box}{%
-      \begin{minipage}{\sztu@exc@rightW}
-        \vspace*{5pt}%
-        #3
-        \vspace*{4pt}%
-      \end{minipage}%
-    }%
-    \ifdim\dimexpr\ht\sztu@exc@box+\dp\sztu@exc@box\relax < #2\relax
-      \begin{minipage}[c][#2][t]{\sztu@exc@rightW}
-        \vspace*{5pt}%
-        #3
-        \vspace*{4pt}%
-      \end{minipage}%
-    \else
-      \begin{minipage}[c]{\sztu@exc@rightW}
-        \vspace*{5pt}%
-        #3
-        \vspace*{4pt}%
-      \end{minipage}%
-    \fi \\
-    \hline
-  \end{tabular}\par\nointerlineskip
+  \begingroup
+    \renewcommand{\arraystretch}{0}%
+    \noindent
+    \begin{tabular}{|C{\sztu@exc@leftW}|>{\raggedright\arraybackslash}m{\sztu@exc@rightW}|}
+      #1 &
+      \sbox{\sztu@exc@box}{%
+        \begin{minipage}{\sztu@exc@rightW}
+          \vspace*{5pt}%
+          #3
+          \vspace*{5pt}%
+        \end{minipage}%
+      }%
+      \ifdim\dimexpr\ht\sztu@exc@box+\dp\sztu@exc@box\relax < #2\relax
+        \begin{minipage}[c][#2][s]{\sztu@exc@rightW}
+          \vspace*{5pt}%
+          #3
+          \vspace*{5pt}%
+        \end{minipage}%
+      \else
+        \begin{minipage}[c]{\sztu@exc@rightW}
+          \vspace*{5pt}%
+          #3
+          \vspace*{5pt}%
+        \end{minipage}%
+      \fi \\
+      \hline
+    \end{tabular}\par
+  \endgroup\nointerlineskip
 }
 
 \newcommand{\RenderExcellentNomination}{%
@@ -1070,39 +1151,42 @@
   \setlength{\sztu@exc@leftW}{\dimexpr \sztu@exc@cA + \sztu@exc@cB + 2\tabcolsep + \arrayrulewidth\relax}%
   \setlength{\sztu@exc@rightW}{\dimexpr \linewidth - \sztu@exc@leftW - 4\tabcolsep - 3\arrayrulewidth\relax}%
 
-  \noindent
-  \begin{tabular}{|C{\sztu@exc@cA}|C{\sztu@exc@cB}|C{\sztu@exc@cC}|C{\sztu@exc@cD}|C{\sztu@exc@cE}|C{\sztu@exc@cF}|}
-    \hline
-    \sztu@rowstrut 姓名 & \sztu@cellpad{\SztuAuthor} &
-    学号 & \sztu@cellpad{\SztuStudentID} &
-    指导教师 & \sztu@cellpad{\SztuSupervisor} \\
-    \hline
-    \multicolumn{2}{|C{\sztu@exc@leftW}|}{\sztu@rowstrut 论文题目} &
-    \multicolumn{4}{L{\sztu@exc@rightW}|}{\sztu@cellpad{\titlecnSingleLine}} \\
-    \hline
-    \multicolumn{2}{|C{\sztu@exc@leftW}|}{\sztu@cellpad{\makecell[c]{论文答辩日期\\（是否通过）}}} &
-    \multicolumn{2}{C{\dimexpr\sztu@exc@cC+\sztu@exc@cD+2\tabcolsep+\arrayrulewidth\relax}|}{\sztu@cellpad{\makecell[c]{通过~\ifdefempty{\@defensedate}{20\quad 年\quad 月\quad 日}{\@defensedate}\\本科论文答辩}}} &
-    \sztu@cellpad{\makecell[c]{所在专业毕\\业总人数}} &
-    \sztu@cellpad{\sztu@exc@total} \\
-    \hline
-  \end{tabular}\par\nointerlineskip
+  \begingroup
+    \renewcommand{\arraystretch}{0}%
+    \noindent
+    \begin{tabular}{|C{\sztu@exc@cA}|C{\sztu@exc@cB}|C{\sztu@exc@cC}|C{\sztu@exc@cD}|C{\sztu@exc@cE}|C{\sztu@exc@cF}|}
+      \hline
+      {\heiti 姓名} & \SztuAuthor &
+      {\heiti 学号} & \SztuStudentID &
+      {\heiti 指导教师} & \SztuSupervisorsCombined \\
+      \hline
+      \multicolumn{2}{|C{\sztu@exc@leftW}|}{{\heiti 论文题目}} &
+      \multicolumn{4}{L{\sztu@exc@rightW}|}{\titlecnSingleLine} \\
+      \hline
+      \multicolumn{2}{|C{\sztu@exc@leftW}|}{{\heiti 论文答辩日期\par（是否通过）}} &
+      \multicolumn{2}{C{\dimexpr\sztu@exc@cC+\sztu@exc@cD+2\tabcolsep+\arrayrulewidth\relax}|}{通过~\ifdefempty{\@defensedate}{20\quad 年\quad 月\quad 日}{\@defensedate}\par 本科论文答辩} &
+      {\heiti 所在专业毕\par 业总人数} &
+      \sztu@exc@total \\
+      \hline
+    \end{tabular}\par
+  \endgroup\nointerlineskip
 
-  \sztu@exc@splitrow{\makecell[c]{论文的主要新\\见解、理论意\\义或应用价值}}{43mm}{%
+  \sztu@exc@splitrow{{\heiti 论文的主要新\par 见解、理论意\par 义或应用价值}}{40mm}{%
     {\zihao{5}\songti\linespread{1.35}\selectfont\emergencystretch=2em
      \setlength{\parindent}{2\ccwd}\sztu@exc@highlights\par}%
     \vfill
   }
-  \sztu@exc@splitrow{\makecell[c]{指导教师\\推荐意见}}{42mm}{%
+  \sztu@exc@splitrow{{\heiti 指导教师\par 推荐意见}}{39mm}{%
     {\zihao{5}\songti\linespread{1.35}\selectfont\emergencystretch=2em
      \setlength{\parindent}{2\ccwd}\sztu@exc@advop\par}%
     \vfill
     \begin{flushright}
       \zihao{5}\songti
       指导教师：\SztuSigOrBlank[10mm]{\@supervisorsign}{26mm}\hspace{8mm}\par
-      \SztuDateOrBlank{\sztu@exc@advdate}\hspace{4mm}\vspace{3pt}
+      \SztuDateOrBlank{\sztu@exc@advdate}\hspace{4mm}
     \end{flushright}
   }
-  \sztu@exc@splitrow{\makecell[c]{答辩委员会\\意见}}{30mm}{%
+  \sztu@exc@splitrow{{\heiti 答辩委员会\par 意见}}{30mm}{%
     {\zihao{5}\songti\linespread{1.35}\selectfont\emergencystretch=2em
      \setlength{\parindent}{2\ccwd}\sztu@exc@commop\par}%
     \vfill
@@ -1110,17 +1194,17 @@
       \zihao{5}\songti
       签字：\SztuSigOrBlank[10mm]{\@leadersign}{26mm}\hspace{10mm}\par
       学院公章：\SztuSigOrBlank[16mm]{\@collegeseal}{26mm}\hspace{10mm}\par
-      \SztuDateOrBlank{\sztu@exc@commdate}\hspace{4mm}\vspace{3pt}
+      \SztuDateOrBlank{\sztu@exc@commdate}\hspace{4mm}
     \end{flushright}
   }
-  \sztu@exc@splitrow{学校意见}{22mm}{%
+  \sztu@exc@splitrow{{\heiti 学校意见}}{22mm}{%
     {\zihao{5}\songti\linespread{1.35}\selectfont\emergencystretch=2em
      \setlength{\parindent}{2\ccwd}\sztu@exc@univop\par}%
     \vfill
     \begin{flushright}
       \zihao{5}\songti
       签字（公章）：\hspace{30mm}\par
-      \SztuDateOrBlank{\sztu@exc@univdate}\hspace{4mm}\vspace{3pt}
+      \SztuDateOrBlank{\sztu@exc@univdate}\hspace{4mm}
     \end{flushright}
   }
   \vspace{4pt}%
@@ -1128,10 +1212,20 @@
 }
 
 %% ============================================================================
-%% 文书 13：毕业论文（设计）档案袋封面
+%% 文书 14：毕业论文（设计）档案袋封面
 %% ============================================================================
 \def\sztu@arch@score{}
 \newcommand{\SetArchiveScore}[1]{\def\sztu@arch@score{#1}}
+
+\newcommand{\sztu@arch@items}{%
+  1.~任务书         & 7.~答辩记录表 \\
+  2.~开题报告       & 8.~成绩考核表 \\
+  3.~指导过程记录表 & 9.~毕业论文（设计）（含诚信声明） \\
+  4.~中期检查表     & 10.~人工智能工具使用声明 \\
+  5.~指导教师评审表 & 11.~其他 \\
+  6.~评阅人评审表   & \\
+}
+\newcommand{\SetArchiveItems}[1]{\long\def\sztu@arch@items{#1}}
 
 \newcommand{\RenderArchiveCover}{%
   \pagestyle{empty}%
@@ -1156,24 +1250,20 @@
         {\zihao{3}\xiaobiaosong\makebox[4.2em][s]{学号}：} &
           \SztuUlineBox{44mm}{\zihao{4}\songti}{\SztuStudentID} \\
         {\zihao{3}\xiaobiaosong\makebox[4.2em][s]{导师姓名}：} &
-          \SztuUlineBox{44mm}{\zihao{4}\songti}{\SztuSupervisor} &
+          \SztuUlineBox{44mm}{\zihao{4}\songti}{\SztuSupervisorsCombined} &
         {\zihao{3}\xiaobiaosong\makebox[4.2em][s]{论文成绩}：} &
           \SztuUlineBox{44mm}{\zihao{4}\songti}{\sztu@arch@score} \\
       \end{tabular}\par
     }
-    \vspace{15mm}
+    \vspace{14mm}
     {\centering
-      \begin{minipage}{148mm}
+      \begin{minipage}{150mm}
         {\zihao{3}\xiaobiaosong 档案内容：\par}
         \vspace{4mm}
-        {\zihao{4}\xiaobiaosong\renewcommand{\arraystretch}{1.9}%
+        {\zihao{4}\xiaobiaosong\renewcommand{\arraystretch}{1.85}%
           \noindent
-          \begin{tabular}{@{}p{64mm}@{\hspace{4mm}}p{80mm}@{}}
-            1.~任务书         & 6.~答辩记录表 \\
-            2.~开题报告       & 7.~成绩考核表 \\
-            3.~中期检查表     & 8.~毕业论文（设计）（含诚信声明） \\
-            4.~指导教师评审表 & 9.~其他 \\
-            5.~评阅人评审表   & \\
+          \begin{tabular}{@{}p{64mm}@{\hspace{4mm}}p{82mm}@{}}
+            \sztu@arch@items
           \end{tabular}\par
         }
       \end{minipage}\par

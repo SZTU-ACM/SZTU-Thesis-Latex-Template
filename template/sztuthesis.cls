@@ -6,7 +6,7 @@
 %% ============================================================================
 
 \NeedsTeXFormat{LaTeX2e}[2020/10/01]
-\ProvidesClass{sztuthesis}[2026/12/02 2026.12.004 Shenzhen Technology University Thesis Class]
+\ProvidesClass{sztuthesis}[2026/12/02 2026.12.005 Shenzhen Technology University Thesis Class]
 
 \ProcessOptions\relax
 
@@ -143,23 +143,17 @@
 \newcommand{\setfooter}{\pagestyle{sztu@main}\pagenumbering{arabic}}
 
 %% ----------------------------------------------------------------------------
-%% 3. 前置部分：封面、诚信声明、目录
+%% 3. 前置部分：封面、诚信声明、人工智能工具使用声明、目录
 %% ----------------------------------------------------------------------------
 \ExplSyntaxOn
 
 \seq_new:N \l_sztu_title_lines_seq
-\tl_new:N \l_sztu_title_rows_tl
 \tl_new:N \l_sztu_cover_rows_tl
 \dim_new:N \l_sztu_title_max_dim
 \dim_new:N \l_sztu_title_tmp_dim
 \hbox_set:Nn \l_tmpa_box { }
 
 \cs_generate_variant:Nn \seq_set_split:Nnn { NnV }
-
-\cs_new_protected:Npn \sztu_title_line_row:n #1
-  {
-    \rule[-0.65em]{0pt}{2.35em}\sztu_uline_box:nnn {\l_sztu_title_max_dim} {\zihao{2}\bfseries\kaishu} {#1} \\
-  }
 
 \cs_new_protected:Npn \sztu_render_cover_title:
   {
@@ -168,53 +162,39 @@
       {
         \seq_set_split:NnV \l_sztu_title_lines_seq { \\ } \l_tmpa_tl
         \dim_zero:N \l_sztu_title_max_dim
-        \tl_clear:N \l_sztu_title_rows_tl
         \seq_map_inline:Nn \l_sztu_title_lines_seq
           {
             \hbox_set:Nn \l_tmpa_box { \zihao{2}\bfseries\kaishu ##1 }
-            \dim_set:Nn \l_sztu_title_tmp_dim { \box_wd:N \l_tmpa_box + 0.8em }
+            \dim_set:Nn \l_sztu_title_tmp_dim { \box_wd:N \l_tmpa_box + 1.2em }
             \dim_compare:nNnT { \l_sztu_title_tmp_dim } > { \l_sztu_title_max_dim }
               { \dim_set_eq:NN \l_sztu_title_max_dim \l_sztu_title_tmp_dim }
-            \tl_put_right:Nn \l_sztu_title_rows_tl { \sztu_title_line_row:n {##1} }
           }
         \dim_compare:nNnT { \l_sztu_title_max_dim } < { 14em }
           { \dim_set:Nn \l_sztu_title_max_dim { 14em } }
         \dim_compare:nNnT { \l_sztu_title_max_dim } > { 0.84\textwidth }
           { \dim_set:Nn \l_sztu_title_max_dim { 0.84\textwidth } }
-        \begin{tabular}[t]{@{}l@{}c@{}}
-          {\rule[-0.65em]{0pt}{2.35em}\zihao{3}\bfseries\heiti 题目：} &
-          \begin{tabular}[t]{@{}c@{}}
-            \tl_use:N \l_sztu_title_rows_tl
-          \end{tabular}
+        \begin{tabular}[t]{@{}l@{\hspace{0.25em}}l@{}}
+          {\rule[-0.52em]{0pt}{2.18em}\zihao{3}\bfseries\heiti 题目：} &
+          \SztuAutoTitleUline{\l_sztu_title_max_dim}{\zihao{2}\bfseries\kaishu}{\@titlecn}
         \end{tabular}
       }
       {
         \hbox_set:Nn \l_tmpa_box { \zihao{2}\bfseries\kaishu \@titlecn }
         \dim_set:Nn \l_sztu_title_max_dim { \box_wd:N \l_tmpa_box + 1.5em }
-        \dim_compare:nNnTF { \l_sztu_title_max_dim } > { 0.84\textwidth }
-          {
-            \begin{tabular}[t]{@{}l@{}c@{}}
-              {\zihao{3}\bfseries\heiti 题目：} &
-              \parbox[t]{0.80\textwidth}{%
-                \centering\emergencystretch=2em\linespread{1.55}\selectfont
-                \zihao{2}\bfseries\kaishu\CJKunderline[thickness=0.6pt,depth=0.38em]{\@titlecn}\par
-              }
-            \end{tabular}
-          }
-          {
-            \dim_compare:nNnT { \l_sztu_title_max_dim } < { 14em }
-              { \dim_set:Nn \l_sztu_title_max_dim { 14em } }
-            \begin{tabular}[t]{@{}l@{}c@{}}
-              {\rule[-0.55em]{0pt}{2.05em}\zihao{3}\bfseries\heiti 题目：} &
-              \sztu_uline_box:nnn {\l_sztu_title_max_dim} {\zihao{2}\bfseries\kaishu} {\@titlecn}
-            \end{tabular}
-          }
+        \dim_compare:nNnT { \l_sztu_title_max_dim } < { 14em }
+          { \dim_set:Nn \l_sztu_title_max_dim { 14em } }
+        \dim_compare:nNnT { \l_sztu_title_max_dim } > { 0.84\textwidth }
+          { \dim_set:Nn \l_sztu_title_max_dim { 0.84\textwidth } }
+        \begin{tabular}[t]{@{}l@{\hspace{0.25em}}l@{}}
+          {\rule[-0.52em]{0pt}{2.18em}\zihao{3}\bfseries\heiti 题目：} &
+          \SztuAutoTitleUline{\l_sztu_title_max_dim}{\zihao{2}\bfseries\kaishu}{\@titlecn}
+        \end{tabular}
       }
   }
 
 \cs_new_protected:Npn \sztu_cover_row:nn #1#2
   {
-    \rule[-0.6em]{0pt}{2.25em}{\zihao{3}\heiti\makebox[4.2em][s]{#1}} &
+    \rule[-0.6em]{0pt}{2.3em}{\zihao{3}\heiti\makebox[4.2em][s]{#1}} &
     \sztu_uline_box:nnn {15.5em} {\zihao{3}\bfseries\kaishu} {#2} \\
   }
 
@@ -227,20 +207,31 @@
         {major}            { \sztu_cover_row:nn {专业}     { \@priormajor } }
         {student-id}       { \sztu_cover_row:nn {学号}     { \ifblindreview \mbox{} \else \@studentid \fi } }
         {studentid}        { \sztu_cover_row:nn {学号}     { \ifblindreview \mbox{} \else \@studentid \fi } }
-        {supervisor}       { \sztu_cover_row:nn {指导教师} { \ifblindreview \mbox{} \else \@supervisor \fi } }
+        {supervisor}
+          {
+            \clist_if_in:NnTF \l_sztu_cover_clist {sub-supervisor}
+              { \sztu_cover_row:nn {指导教师} { \ifblindreview \mbox{} \else \@supervisor \fi } }
+              { \sztu_cover_row:nn {指导教师} { \ifblindreview \mbox{} \else \SztuSupervisorsCombined \fi } }
+          }
         {supervisor-title} { \sztu_cover_row:nn {职称}     { \ifblindreview \mbox{} \else \@supervisortitle \fi } }
         {supervisortitle}  { \sztu_cover_row:nn {职称}     { \ifblindreview \mbox{} \else \@supervisortitle \fi } }
         {sub-supervisor}   { \sztu_cover_row:nn {副指导教师}{ \ifblindreview \mbox{} \else \@subsupervisor \fi } }
-        {date}             { \sztu_cover_row:nn {提交日期} { \@thesisdate } }
+        {date}
+          {
+            \tl_if_blank:eTF {\SztuEffectiveDate}
+              { \sztu_cover_row:nn {提交日期} { 年\hspace{1.4em}月\hspace{1.4em}日 } }
+              { \sztu_cover_row:nn {提交日期} { \SztuEffectiveDate } }
+          }
       }
       { \ClassWarning{sztuthesis}{Unknown cover field `#1' ignored} }
   }
 
+\clist_new:N \l_sztu_cover_clist
 \cs_new_protected:Npn \sztu_render_cover_fields:
   {
     \tl_clear:N \l_sztu_cover_rows_tl
-    \clist_set:NV \l_tmpa_clist \sztu@coverfields
-    \clist_map_inline:Nn \l_tmpa_clist
+    \clist_set:NV \l_sztu_cover_clist \sztu@coverfields
+    \clist_map_inline:Nn \l_sztu_cover_clist
       { \tl_put_right:Nn \l_sztu_cover_rows_tl { \sztu_render_cover_field:n {##1} } }
     \begin{tabular}{@{}l@{\hspace{0.8em}}c@{}}
       \tl_use:N \l_sztu_cover_rows_tl
@@ -267,12 +258,10 @@
     \vfill
     \sztu_render_cover_fields:
     \par
-    \vspace*{0.8cm}
+    \vspace*{1.0cm}
   \endgroup
   \clearpage
 }
-
-\ExplSyntaxOff
 
 \newcommand{\makestatement}{%
   \clearpage
@@ -290,16 +279,45 @@
       \vspace{3.8cm}
       \begin{flushright}
         \renewcommand{\arraystretch}{1.8}%
-        \begin{tabular}{@{}r@{\hspace{0.2em}}l@{}}
-          毕业论文（设计）作者签名： & \SztuSigOrBlank[14mm]{\ifblindreview\else\@studentsign\fi}{7.5em} \\
-          日期： & \makebox[7.5em][r]{\hspace{2.2em}年\hspace{1.6em}月\hspace{1.6em}日}
+        \begin{tabular}{@{}r@{\hspace{0.4em}}l@{}}
+          毕业论文（设计）作者签名： & \SztuSigOrBlank[14mm]{\ifblindreview\else\@studentsign\fi}{9.0em} \\
+          日期： &
+          \tl_if_blank:eTF {\SztuStatementDate}
+            { \makebox[9.0em][r]{\hspace{2.2em}年\hspace{1.6em}月\hspace{1.6em}日} }
+            { \makebox[9.0em][l]{\SztuStatementDate} }
         \end{tabular}
       \end{flushright}
     }%
   \endgroup
   \clearpage
 }
+\ExplSyntaxOff
 \let\announcement\makestatement
+
+%% 《本科毕业论文（设计）人工智能工具使用声明》（《撰写规范》二、装订顺序第 3 项）
+\newcommand{\makeaistatement}{%
+  \ifsztu@aistatement
+    \clearpage
+    \pagestyle{empty}%
+    \thispagestyle{empty}%
+    \ifnum\sztu@ai@cnt=0\relax
+      \ifsztu@ai@unused\else
+        \IfFileExists{../06-人工智能工具使用声明/内容.tex}{%
+          \input{../06-人工智能工具使用声明/内容.tex}%
+        }{}%
+      \fi
+    \fi
+    \begingroup
+      \linespread{1.0}\selectfont
+      \vspace*{-2mm}%
+      {\centering\zihao{-2}\bfseries\heiti 本科毕业论文（设计）人工智能工具使用声明\par}%
+      \vspace{8pt}%
+      \SztuRenderAIStatementBody
+      \thispagestyle{empty}%
+    \endgroup
+    \clearpage
+  \fi
+}
 
 \setcounter{secnumdepth}{3}
 \setcounter{tocdepth}{3}
@@ -493,8 +511,10 @@
   }{}%
 }
 \AtBeginEnvironment{longtable}{%
-  \zihao{5}\songti
-  \renewcommand{\arraystretch}{1.35}%
+  \ifsztu@in@aistatement\else
+    \zihao{5}\songti
+    \renewcommand{\arraystretch}{1.35}%
+  \fi
 }
 
 \setlist{
@@ -586,7 +606,7 @@
 }
 
 %% ----------------------------------------------------------------------------
-%% 7. 注释、参考文献、致谢与附录
+%% 7. 注释、参考文献、致谢与附录（五（四）标题与其他一级标题格式一致，内容五号楷体顶格）
 %% ----------------------------------------------------------------------------
 \newenvironment{thesisnotes}{%
   \clearpage
@@ -595,8 +615,14 @@
   \begingroup
     \linespread{1.5}\selectfont
     \setlength{\parskip}{0.25\baselineskip}%
-    {\noindent\zihao{-4}\kaishu 【注释】\par}%
-    \vspace{0.25\baselineskip}%
+    \ifdefstring{\sztu@bibheading}{bracket}{%
+      {\noindent\zihao{-4}\kaishu 【注释】\par}%
+      \vspace{0.25\baselineskip}%
+    }{%
+      \vspace*{0.2\baselineskip}%
+      {\centering\zihao{-2}\bfseries\heiti 注\quad 释\par}%
+      \vspace{0.5\baselineskip}%
+    }%
     \zihao{5}\kaishu
     \setlength{\parindent}{0pt}%
 }{%
@@ -607,19 +633,20 @@
   \clearpage
   \begingroup
     \renewcommand{\refname}{参考文献}%
-    \ifdefstring{\sztu@bibheading}{section}{%
-      \renewcommand{\bibsection}{%
-        \phantomsection
-        \addcontentsline{toc}{section}{参考文献}%
-        {\centering\zihao{-2}\bfseries\heiti\linespread{1.5}\selectfont 参考文献\par}%
-        \vspace{0.5\baselineskip}%
-      }%
-    }{%
+    \ifdefstring{\sztu@bibheading}{bracket}{%
       \renewcommand{\bibsection}{%
         \phantomsection
         \addcontentsline{toc}{section}{参考文献}%
         {\noindent\zihao{-4}\kaishu\linespread{1.5}\selectfont 【参考文献】\par}%
         \vspace{0.25\baselineskip}%
+      }%
+    }{%
+      \renewcommand{\bibsection}{%
+        \phantomsection
+        \addcontentsline{toc}{section}{参考文献}%
+        \vspace*{0.2\baselineskip}%
+        {\centering\zihao{-2}\bfseries\heiti\linespread{1.5}\selectfont 参考文献\par}%
+        \vspace{0.5\baselineskip}%
       }%
     }%
     \zihao{5}\kaishu\linespread{1.5}\selectfont

@@ -5,7 +5,7 @@ chcp 65001 >nul
 rem ==========================================================================
 rem SZTU-Thesis Windows Build Script (CMD / PowerShell)
 rem Usage:
-rem   tools\build.bat                Compile all undergraduate documents (01-13)
+rem   tools\build.bat                Compile all undergraduate documents (01-14)
 rem   tools\build.bat 05             Compile matching document folder (e.g. 05)
 rem   tools\build.bat --clean 05     Clean auxiliary files then compile
 rem ==========================================================================
